@@ -2,15 +2,15 @@
 
 **Split any voice into words, speaker, style and room.**
 
-Awaaz takes a speech clip and separates it into four independent codes: **content** (what is said), **speaker** (who says it), **style** (how it is said) and **room** (where it was recorded). Change one code and rebuild the audio, for example the same words in another voice, or the same clip in a bigger room.
+Awaaz takes a speech clip and separates it into four independent codes: **content** (what is said), **speaker** (who says it), **style** (how it is said) and **room** (where it was recorded). Change one code and rebuild the audio — for example, the same words in another voice, or the same clip in a bigger room.
 
-Built for SIC AI Hackathon 4, Problem 3 (Speech Disentanglement).
+Built for **SIC AI Hackathon 4, Problem 3 (Speech Disentanglement)**.
 
-> **Status:** in development. Results are added to this README as soon as the evaluation finishes.
+> **Project status:** in development. The repository currently contains the project scaffold, shared interfaces and interface tests. Model, training, evaluation and app implementations are in progress.
 
-## Demo
+## Planned demo
 
-The app has four tabs:
+The Gradio app (`app.py`) is designed around four tabs:
 
 | Tab | What it does |
 |---|---|
@@ -29,47 +29,59 @@ audio -> frozen WavLM -> four heads -> mel decoder -> pretrained HiFi-GAN -> aud
                           |  room    (vector)
 ```
 
-Training uses pairs of clips that differ in only one factor, adversarial probes (gradient reversal) and a cross-covariance penalty to stop one code from carrying another's information. Details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Quick start
-
-Requires Python 3.10 or newer.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements/app.txt
-python app.py
-```
-
-Download the trained weights from the link in [ckpt/README.md](ckpt/README.md) and place them in `ckpt/`.
-
-To train or evaluate, install `requirements/train.txt` or `requirements/eval.txt`. Training needs a GPU, for example Colab or Kaggle.
+Training combines pairs of clips that differ in only one factor, adversarial probes (gradient reversal) and a cross-covariance penalty so that no code carries another factor's information. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full pipeline.
 
 ## Repository layout
 
 ```
-app.py            Gradio app
-src/              data, model, losses, training, evaluation and inference code
+app.py            Gradio app entry point
+src/              audio, data, model, losses, training, evaluation, probes and inference modules
 configs/          settings for data, training and the app
-requirements/     packages for training, evaluation and the app
+requirements/     dependency lists for the app, training and evaluation
 data/             dataset notes (the data itself is not stored in git)
-ckpt/             trained weights link
-results/          evaluation outputs
-examples/         short clips for the demo
-tests/            interface checks
-docs/             architecture, slides, demo video link
+ckpt/             trained weights notes (weights are not stored in git)
+tests/            interface and ownership checks
+docs/             architecture notes and README sections
 ```
 
-Who owns which file is listed in [OWNERS.md](OWNERS.md).
+File ownership and team working rules are described in [OWNERS.md](OWNERS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Getting started
+
+Requires Python 3.10 or newer.
+
+```bash
+cd awaaz
+python -m venv .venv
+source .venv/bin/activate
+```
+
+Install the dependencies for the part you are working on:
+
+| Task | Command |
+|---|---|
+| App / demo | `pip install -r requirements/app.txt` |
+| Training (GPU recommended) | `pip install -r requirements/train.txt` |
+| Evaluation | `pip install -r requirements/eval.txt` |
+
+Run the interface tests:
+
+```bash
+pip install pytest
+pytest
+```
+
+> **Note:** `app.py`, `src/train.py` and `src/eval.py` are placeholders at the moment. They will be runnable once the model and evaluation implementations are merged.
 
 ## Data
 
-Awaaz uses SynSpeech (CC BY 4.0) for speech and RIR-Mega (CC BY-NC 4.0, non-commercial) for room impulse responses. See [data/README.md](data/README.md).
+Awaaz uses **SynSpeech Medium** (CC BY 4.0) for speech and **RIR-Mega** (CC BY-NC 4.0, non-commercial) for room impulse responses. See [data/README.md](data/README.md) for download links and details.
+
+Datasets, model weights and API keys are not stored in git. Trained weights will be linked from [ckpt/README.md](ckpt/README.md).
 
 ## Results
 
-To be added after evaluation.
+Evaluation has not been run yet. Metrics, leakage matrices, baseline comparisons and demo links will be added here once the evaluation pipeline is complete.
 
 ## Limitations
 
@@ -79,7 +91,13 @@ To be added after evaluation.
 
 ## Team
 
-Add the names of the three team members here.
+- **Divyanshi Singh**
+- **Jhanvi Rani**
+- **Srishti Bharti**
+
+## Contributing
+
+Contributions follow the file ownership rules in [OWNERS.md](OWNERS.md) and the workflow in [CONTRIBUTING.md](CONTRIBUTING.md). Please run `pytest` before opening a pull request.
 
 ## License
 
