@@ -1,0 +1,17 @@
+[project]
+name = "awaaz"
+version = "0.1.0"
+description = "Split speech into content, speaker, style and room codes"
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

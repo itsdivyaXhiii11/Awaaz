@@ -1,0 +1,7 @@
+# Owner: A
+raw_dir: data/raw
+processed_dir: data/processed
+results_dir: results
+seed: 0
+held_out_speakers: 5
+held_out_sentences: 50

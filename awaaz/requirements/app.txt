@@ -1,0 +1,9 @@
+# Owner: C
+gradio
+torch
+torchaudio
+transformers
+speechbrain
+soundfile
+numpy
+pyyaml

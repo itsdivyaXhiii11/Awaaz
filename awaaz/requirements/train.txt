@@ -1,0 +1,8 @@
+# Owner: B
+torch
+torchaudio
+transformers
+numpy
+pyyaml
+tqdm
+soundfile

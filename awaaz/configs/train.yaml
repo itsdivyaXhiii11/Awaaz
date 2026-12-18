@@ -1,0 +1,4 @@
+# Owner: B
+encoder: microsoft/wavlm-base-plus
+ckpt_dir: ckpt
+seed: 0

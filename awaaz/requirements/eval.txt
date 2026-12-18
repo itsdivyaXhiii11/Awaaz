@@ -1,0 +1,13 @@
+# Owner: A
+torch
+torchaudio
+transformers
+numpy
+pandas
+scikit-learn
+jiwer
+pystoi
+pesq
+matplotlib
+soundfile
+pyyaml
