@@ -44,6 +44,17 @@ python -m src.data --config configs/data.yaml --mode verify
 | `rt60` | Room reverberation time RT60 in seconds |
 | `split` | `train`, `val`, or `test` |
 
+## Verified RIR-Mega `data-mini` snapshot
+
+Verified locally against `src.data.load_rirmega_metadata()` (not committed to git):
+- **Rows:** 250 RIRs, 250/250 with valid `rt60` (`0.075 s` to `1.428 s`, median `0.367 s`)
+- **Families:** `corridor` (60), `warehouse` (55), `office_small` (48), `classroom` (47), `living_room` (40)
+- **Disjoint split (`seed: 0`):** `train` = 175 rooms, `val` = 25 rooms, `test` = 50 held-out rooms
+- **Selected held-out presets (`test` split only):**
+  - `small_room`: `rir_000496` (`office_small`, RT60 ≈ 0.249 s)
+  - `classroom`: `rir_000363` (`classroom`, RT60 ≈ 0.493 s)
+  - `hall`: `rir_000551` (`warehouse`, RT60 ≈ 1.206 s)
+
 ## Splits (disjoint guarantee)
 
 No held-out speaker, sentence, or room appears in `train`:
@@ -53,4 +64,4 @@ No held-out speaker, sentence, or room appears in `train`:
 - **Test clips** use **only** held-out speakers, held-out sentences, and held-out rooms.
 - **Room presets** (`small_room`, `classroom`, `hall`) are selected exclusively from held-out `test` rooms.
 
-> **Status:** Held-out IDs will be populated in `data/processed/splits.json` after downloading SynSpeech Medium and RIR-Mega and running `--mode prepare`. Do **not** commit `data/raw/` or `data/processed/` audio files.
+> **SynSpeech status:** `synspeech_Medium_Metadata.csv` could not be fetched automatically (Zenodo returned HTTP 403). Download it manually from [Zenodo record 14050653](https://zenodo.org/records/14050653) into `data/raw/synspeech/`, then run `--mode prepare` and `--mode verify` to verify shared sentences and populate `data/processed/splits.json`. Do **not** commit `data/raw/` or `data/processed/`.
