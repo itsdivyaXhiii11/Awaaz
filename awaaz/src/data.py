@@ -289,11 +289,13 @@ def load_synspeech_metadata(
     df = pd.read_csv(csv_path)
     root = Path(audio_root) if audio_root is not None else Path(csv_path).resolve().parent
 
-    path_col = _pick_column(df, ["path", "filepath", "audio_path", "file", "filename", "wav"])
-    text_col = _pick_column(df, ["text", "transcript", "sentence", "utterance"])
+    path_col = _pick_column(
+        df, ["speaker_file_path", "path", "filepath", "audio_path", "file", "filename", "wav"]
+    )
+    text_col = _pick_column(df, ["speech_content", "text", "transcript", "sentence", "utterance"])
     spk_col = _pick_column(df, ["speaker", "speaker_id", "spk", "spk_id"])
-    gender_col = _pick_column(df, ["gender", "sex"], required=False)
-    style_col = _pick_column(df, ["style", "emotion", "speaking_style"])
+    gender_col = _pick_column(df, ["speaker_gender", "gender", "sex"], required=False)
+    style_col = _pick_column(df, ["speaking_style", "style", "emotion"])
 
     out = pd.DataFrame(
         {
@@ -626,14 +628,26 @@ def verify_splits(metadata_df: pd.DataFrame, splits: dict[str, Any]) -> dict[str
     test_sent = set(splits["sentences"]["test"])
     test_rooms = set(splits["rooms"]["test"])
 
-    assert set(train_df["speaker"]).isdisjoint(test_spk), "Held-out speaker found in train!"
-    assert set(train_df["sentence_id"]).isdisjoint(test_sent), "Held-out sentence found in train!"
-    assert set(train_df["room_id"]).isdisjoint(test_rooms), "Held-out room found in train!"
+    assert set(train_df["speaker"].astype(str)).isdisjoint(test_spk), (
+        "Held-out speaker found in train!"
+    )
+    assert set(train_df["sentence_id"].astype(str)).isdisjoint(test_sent), (
+        "Held-out sentence found in train!"
+    )
+    assert set(train_df["room_id"].astype(str)).isdisjoint(test_rooms), (
+        "Held-out room found in train!"
+    )
 
     if len(test_df) > 0:
-        assert set(test_df["speaker"]).issubset(test_spk), "Non-held-out speaker in test!"
-        assert set(test_df["sentence_id"]).issubset(test_sent), "Non-held-out sentence in test!"
-        assert set(test_df["room_id"]).issubset(test_rooms), "Non-held-out room in test!"
+        assert set(test_df["speaker"].astype(str)).issubset(test_spk), (
+            "Non-held-out speaker in test!"
+        )
+        assert set(test_df["sentence_id"].astype(str)).issubset(test_sent), (
+            "Non-held-out sentence in test!"
+        )
+        assert set(test_df["room_id"].astype(str)).issubset(test_rooms), (
+            "Non-held-out room in test!"
+        )
 
     return {
         "ok": True,
@@ -864,7 +878,11 @@ def _load_processed_tables(
             "Download SynSpeech Medium & RIR-Mega into data/raw/ and run: "
             "python -m src.data --config configs/data.yaml --mode prepare"
         )
-    return pd.read_csv(meta_path), pd.read_csv(rir_path)
+    meta_df = pd.read_csv(
+        meta_path, dtype={"speaker": str, "sentence_id": str, "room_id": str}
+    )
+    rir_df = pd.read_csv(rir_path, dtype={"room_id": str})
+    return meta_df, rir_df
 
 
 def get_pairs(
@@ -1043,7 +1061,8 @@ def prepare_datasets(config_path: str | Path | None = None) -> dict[str, Any]:
     rir_cfg = cfg["datasets"]["rirmega"]
 
     syn_csv = raw_dir / "synspeech" / syn_cfg["metadata_file"]
-    rir_csv = raw_dir / "rirmega" / rir_cfg["subdir"] / rir_cfg["metadata_file"]
+    rir_subdir = raw_dir / "rirmega" / rir_cfg["subdir"]
+    rir_csv = rir_subdir / rir_cfg["metadata_file"]
 
     if not syn_csv.exists():
         raise FileNotFoundError(
@@ -1057,9 +1076,10 @@ def prepare_datasets(config_path: str | Path | None = None) -> dict[str, Any]:
         )
 
     speech_df = load_synspeech_metadata(syn_csv, audio_root=syn_csv.parent)
+    rir_audio_root = rir_csv.parent.parent if rir_csv.parent.name == "metadata" else rir_csv.parent
     rir_df = load_rirmega_metadata(
         rir_csv,
-        audio_root=rir_csv.parent.parent,
+        audio_root=rir_audio_root,
         compute_missing_rt60=True,
     )
 

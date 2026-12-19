@@ -6,9 +6,9 @@
 **Title:** Data & Single-Factor Pairs
 
 **Bullet points:**
-- **Speech:** SynSpeech Medium (CC BY 4.0) — 25 speakers, 500 shared sentences, 4 styles (`default`, `friendly`, `sad`, `whispering`), 16 kHz.
-- **Rooms:** RIR-Mega (CC BY-NC 4.0) — synthetic RIRs across room families with RT60 metadata.
-- **Disjoint splits:** 5 speakers, 50 sentences and 20% of rooms held out for test. Zero overlap with training (enforced by `verify_splits()`).
+- **Speech:** SynSpeech Medium (CC BY 4.0) — 25 speakers (15 F, 10 M), 452 unique normalized sentences (100% shared across all speakers), 4 styles (`default`, `friendly`, `sad`, `whispering`), 16 kHz.
+- **Rooms:** RIR-Mega `rir_output_1k` (CC BY-NC 4.0) — 1,000 synthetic RIR `.wav` files with RT60 metadata.
+- **Disjoint splits (`seed: 0`):** 5 speakers, 50 sentences and 200 rooms held out (`train`: 29,880 · `val`: 216 · `test`: 1,160 · `speaker_probe`: 4,176). Zero overlap enforced by `verify_splits()`, including duplicate-sentence grouping by `sentence_id`.
 - **Single-factor pairs:**
   - `speaker` pair: same sentence, style, room · different speaker
   - `style` pair: same speaker, sentence, room · different style

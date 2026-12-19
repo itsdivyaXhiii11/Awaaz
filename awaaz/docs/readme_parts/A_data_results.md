@@ -6,8 +6,8 @@ Awaaz uses two public datasets (never committed to git; see [`data/README.md`](.
 
 | Dataset | Role | Details | Licence |
 |---|---|---|---|
-| [SynSpeech Medium](https://zenodo.org/records/14050653) | Speech (content, speaker, gender, style) | 25 synthetic speakers, 500 shared sentences, 4 styles (`default`, `friendly`, `sad`, `whispering`), 16 kHz | CC BY 4.0 |
-| [RIR-Mega](https://huggingface.co/datasets/mandipgoswami/rirmega) | Room acoustics (RIRs, RT60) | Synthetic room impulse responses with room families and RT60 metadata (`data-mini` or `rir_output_1k`) | CC BY-NC 4.0 (non-commercial) |
+| [SynSpeech Medium](https://zenodo.org/records/14050653) | Speech (content, speaker, gender, style) | 25 synthetic speakers (15 F, 10 M), 452 unique normalized shared sentences (453 raw, 50,000 clips), 4 styles (`default`, `friendly`, `sad`, `whispering`), 16 kHz | CC BY 4.0 |
+| [RIR-Mega](https://huggingface.co/datasets/mandipgoswami/rirmega) | Room acoustics (RIRs, RT60) | `data/audio/rir_output_1k`: 1,000 synthetic RIR `.wav` files with room families and RT60 metadata | CC BY-NC 4.0 (non-commercial) |
 
 ### Disjoint splits
 

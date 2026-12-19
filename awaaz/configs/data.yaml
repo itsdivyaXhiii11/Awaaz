@@ -23,8 +23,8 @@ datasets:
     expected_styles: [default, friendly, sad, whispering]
   rirmega:
     hf_repo: mandipgoswami/rirmega
-    subdir: data-mini
-    metadata_file: metadata/metadata.csv
+    subdir: data/audio/rir_output_1k
+    metadata_file: metadata.csv
     license: CC-BY-NC-4.0
 
 # Room presets saved from held-out rooms (target RT60 ranges in seconds)
