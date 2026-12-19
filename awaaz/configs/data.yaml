@@ -3,5 +3,61 @@ raw_dir: data/raw
 processed_dir: data/processed
 results_dir: results
 seed: 0
+
+# Disjoint split configuration (PDF: hold out 5 speakers, 50 sentences, and a set of rooms)
 held_out_speakers: 5
+val_speakers: 2
 held_out_sentences: 50
+val_sentences: 25
+held_out_rooms_fraction: 0.2
+val_rooms_fraction: 0.1
+
+# Dataset sources (never stored in git)
+datasets:
+  synspeech:
+    zenodo_record: 14050653
+    metadata_file: synspeech_Medium_Metadata.csv
+    archive_file: data.tar.gz
+    license: CC-BY-4.0
+    expected_speakers: 25
+    expected_styles: [default, friendly, sad, whispering]
+  rirmega:
+    hf_repo: mandipgoswami/rirmega
+    subdir: data-mini
+    metadata_file: metadata/metadata.csv
+    license: CC-BY-NC-4.0
+
+# Room presets saved from held-out rooms (target RT60 ranges in seconds)
+room_presets:
+  small_room:
+    rt60_range: [0.15, 0.35]
+    preferred_families: [office_small, living_room, bedroom]
+  classroom:
+    rt60_range: [0.40, 0.70]
+    preferred_families: [classroom, meeting_room, office_large]
+  hall:
+    rt60_range: [0.85, 2.00]
+    preferred_families: [hall, auditorium, warehouse, corridor]
+
+# Pair builder defaults
+pairs:
+  max_pairs_per_kind:
+    train: 4000
+    val: 500
+    test: 500
+  convolve_prob: 1.0
+  normalize_peak: 0.95
+
+# Probe & evaluation settings
+probes:
+  cv_folds: 3
+  test_size: 0.25
+  max_iter: 1000
+  ridge_alpha: 1.0
+  stretch_margin: 0.10
+  factors: [content, speaker, style, room]
+  codes: [content, speaker, style, room]
+
+eval:
+  max_wer_increase_on_swap: 0.05
+  listening_test_clips: 20

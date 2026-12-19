@@ -4,6 +4,7 @@ torchaudio
 transformers
 numpy
 pandas
+scipy
 scikit-learn
 jiwer
 pystoi
@@ -11,3 +12,4 @@ pesq
 matplotlib
 soundfile
 pyyaml
+huggingface_hub
