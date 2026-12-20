@@ -1,4 +1,29 @@
 # Owner: B
+# Encoder
 encoder: microsoft/wavlm-base-plus
+freeze_encoder: true
+
+# Code sizes (agreed with C, see docs/ARCHITECTURE.md)
+content_vocab: " abcdefghijklmnopqrstuvwxyz'"
+speaker_dim: 192
+style_dim: 64
+room_dim: 64
+
+# Mel target: must match src.audio.mel() (C)
+n_mels: 80
+hop_length: 256
+win_length: 1024
+
+# Training
+batch_size: 8
+epochs: 30
+lr: 0.0003
+weight_decay: 0.01
+warmup_steps: 500
+num_workers: 4
+grad_clip: 1.0
+
+# Checkpoints
 ckpt_dir: ckpt
+save_every: 1
 seed: 0

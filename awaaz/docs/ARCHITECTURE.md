@@ -20,12 +20,25 @@ flowchart LR
 
 ## Codes
 
-| Code | Form | Head |
-|---|---|---|
-| Content | One character per frame | Linear layer with CTC loss |
-| Speaker | Vector | Attentive pooling |
-| Style | Vector | Attentive pooling |
-| Room | Vector | Attentive pooling |
+`encode(wav)` takes a 16 kHz mono waveform of shape `(N,)` or `(1, N)`, `N <= 160000`,
+and returns four discrete codes. `decode(codes)` takes that dict back and returns a mel.
+
+| Code | Shape | Type | Head |
+|---|---|---|---|
+| `content` | `(T,)` | `int64`, ids into `CONTENT_VOCAB` (0 = CTC blank) | Linear layer over WavLM frames, CTC loss |
+| `speaker` | `(192,)` | `float32` | Attentive pooling |
+| `style` | `(64,)` | `float32` | Attentive pooling |
+| `room` | `(64,)` | `float32` | Attentive pooling |
+
+`T = floor((N - 400) / 320) + 1` is WavLM's frame count (50 frames/second).
+The mel returned by `decode` has shape `(80, ceil(T * 320 / 256))` at 16 kHz, hop 256:
+the vocoder's settings (`speechbrain/tts-hifigan-libritts-16kHz`). It is 1-2 frames
+shorter than `src.audio.mel(wav)` because WavLM drops the first 400 samples; training
+aligns the target to the decoder length.
+
+Sizes, vocab and mel settings live in `configs/train.yaml`. `src/model.py` reads
+`N_MELS`, `HOP_LENGTH`, `WIN_LENGTH` and `N_FFT` from `src/audio.py` when C adds them,
+and falls back to the same values until then.
 
 ## Training
 
