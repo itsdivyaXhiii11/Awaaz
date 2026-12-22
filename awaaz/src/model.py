@@ -83,6 +83,51 @@ def resample_to_mel_rate(features, frames=None):
     return out[0]
 
 
+def text_to_ids(text):
+    """Transcript -> LongTensor[L] of character ids.
+
+    Lowercased first. Characters outside the vocabulary (digits, punctuation other
+    than the apostrophe) are dropped, runs of whitespace collapse to one space, and
+    the CTC blank is never produced.
+    """
+    kept = "".join(ch for ch in str(text).lower() if ch in CHAR_TO_ID)
+    cleaned = " ".join(kept.split())
+    return torch.tensor([CHAR_TO_ID[ch] for ch in cleaned], dtype=torch.long)
+
+
+def ids_to_text(ids):
+    """Character ids -> transcript, with blank and unknown ids dropped."""
+    return "".join(ID_TO_CHAR.get(int(i), "") for i in ids if int(i) != BLANK)
+
+
+def greedy_decode(logits, lengths=None):
+    """Greedy CTC decode: per frame argmax, collapse repeats, drop blank.
+
+    logits: (T, V) or (B, T, V), unnormalised. lengths: optional (B,) valid frame
+    counts. Returns a list of token ids for a single clip, or a list of lists for a
+    batch. `ids_to_text` turns the ids into a transcript.
+    """
+    single = logits.dim() == 2
+    if single:
+        logits = logits.unsqueeze(0)
+    if logits.dim() != 3:
+        raise ValueError(f"logits must be (T, V) or (B, T, V), got {tuple(logits.shape)}")
+    batch, frames = logits.shape[0], logits.shape[1]
+    if lengths is None:
+        lengths = [frames] * batch
+    best = logits.argmax(dim=-1)
+
+    out = []
+    for b in range(batch):
+        tokens, prev = [], None
+        for idx in best[b, : int(lengths[b])].tolist():
+            if idx != prev and idx != BLANK:
+                tokens.append(idx)
+            prev = idx
+        out.append(tokens)
+    return out[0] if single else out
+
+
 def load_config(path=None):
     """Read configs/train.yaml, falling back to the built-in sizes."""
     cfg = {

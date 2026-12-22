@@ -53,12 +53,13 @@ def load_checkpoint(path, map_location="cpu"):
 
 
 def collect_clips(split, kinds, max_pairs=None):
-    """All waveforms A can give us for one split, from both sides of every pair."""
+    """(waveform, transcript) for every clip A can give us in one split."""
     clips = []
     for kind in kinds:
         pairs = get_pairs(split, kind, max_pairs=max_pairs)
-        for wav_a, wav_b, _labels in pairs:
-            clips.extend([wav_a, wav_b])
+        for wav_a, wav_b, labels in pairs:
+            clips.append((wav_a, labels["a"].get("text", "")))
+            clips.append((wav_b, labels["b"].get("text", "")))
     return clips
 
 
@@ -75,15 +76,33 @@ def preflight():
         raise SystemExit("src.audio.mel is not implemented yet (owner C); cannot train") from None
 
 
-def run_epoch(model_, clips, optimizer, device, max_steps=0, step=0, grad_clip=1.0):
+def ctc_loss_for(model_, logits, text, device):
+    """CTC loss for one clip, or None when the transcript has no usable characters."""
+    ids = model.text_to_ids(text).to(device)
+    if ids.numel() == 0:
+        return None
+    return losses.ctc_loss(logits, ids, logits.shape[0], ids.shape[0])
+
+
+def run_epoch(
+    model_, clips, optimizer, device, max_steps=0, step=0, grad_clip=1.0, ctc_weight=0.0
+):
     model_.train()
-    total, count = 0.0, 0
-    for wav in clips:
+    l1_total, ctc_total, ctc_count, count = 0.0, 0.0, 0, 0
+    for wav, text in clips:
         x = torch.as_tensor(wav, dtype=torch.float32, device=device)
         target = to_mel(wav).to(device)
-        codes = model_.encode(x)
-        pred = model_.decode(codes)
-        loss = losses.mel_l1_loss(pred, target)
+        codes = model_.encode(x, return_logits=True)
+        logits = codes.pop("content_logits")
+        l1 = losses.mel_l1_loss(model_.decode(codes), target)
+        loss = l1
+
+        if ctc_weight:
+            ctc = ctc_loss_for(model_, logits, text, device)
+            if ctc is not None:
+                loss = loss + ctc_weight * ctc
+                ctc_total += float(ctc.detach())
+                ctc_count += 1
 
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
@@ -92,24 +111,31 @@ def run_epoch(model_, clips, optimizer, device, max_steps=0, step=0, grad_clip=1
         )
         optimizer.step()
 
-        total += float(loss.detach())
+        l1_total += float(l1.detach())
         count += 1
         step += 1
         if max_steps and step >= max_steps:
             break
-    return total / max(count, 1), count, step
+    return l1_total / max(count, 1), (ctc_total / ctc_count if ctc_count else None), count, step
 
 
 @torch.no_grad()
-def evaluate(model_, clips, device):
+def evaluate(model_, clips, device, ctc_weight=0.0):
     model_.eval()
-    total, count = 0.0, 0
-    for wav in clips:
+    l1_total, ctc_total, ctc_count, count = 0.0, 0.0, 0, 0
+    for wav, text in clips:
         x = torch.as_tensor(wav, dtype=torch.float32, device=device)
         target = to_mel(wav).to(device)
-        total += float(losses.mel_l1_loss(model_.decode(model_.encode(x)), target))
+        codes = model_.encode(x, return_logits=True)
+        logits = codes.pop("content_logits")
+        l1_total += float(losses.mel_l1_loss(model_.decode(codes), target))
+        if ctc_weight:
+            ctc = ctc_loss_for(model_, logits, text, device)
+            if ctc is not None:
+                ctc_total += float(ctc)
+                ctc_count += 1
         count += 1
-    return total / max(count, 1)
+    return l1_total / max(count, 1), (ctc_total / ctc_count if ctc_count else None)
 
 
 def build_optimizer(model_, cfg):
@@ -185,7 +211,8 @@ def main(argv=None):
 
     for epoch in range(start_epoch, epochs):
         started = time.time()
-        train_loss, steps, global_step = run_epoch(
+        ctc_weight = float(cfg.get("ctc_weight", 0.0))
+        train_l1, train_ctc, steps, global_step = run_epoch(
             model_,
             train_clips,
             optimizer,
@@ -193,16 +220,22 @@ def main(argv=None):
             args.max_steps,
             global_step,
             float(cfg.get("grad_clip", 1.0)),
+            ctc_weight,
         )
-        val_loss = evaluate(model_, val_clips, device) if val_clips else float("nan")
+        if val_clips:
+            val_l1, val_ctc = evaluate(model_, val_clips, device, ctc_weight)
+        else:
+            val_l1, val_ctc = float("nan"), None
         for _ in range(steps):
             scheduler.step()
 
         record = {
             "epoch": epoch,
             "step": global_step,
-            "train_l1": round(train_loss, 6),
-            "val_l1": None if math.isnan(val_loss) else round(val_loss, 6),
+            "train_l1": round(train_l1, 6),
+            "val_l1": None if math.isnan(val_l1) else round(val_l1, 6),
+            "train_ctc": None if train_ctc is None else round(train_ctc, 6),
+            "val_ctc": None if val_ctc is None else round(val_ctc, 6),
             "lr": round(scheduler.get_last_lr()[0], 8),
             "seconds": round(time.time() - started, 1),
         }
@@ -221,8 +254,8 @@ def main(argv=None):
             "run": args.run_name,
         }
         save_checkpoint(last_path, state)
-        if val_loss < best_val:
-            best_val = val_loss
+        if val_l1 < best_val:
+            best_val = val_l1
             state["best_val"] = best_val
             save_checkpoint(best_path, state)
         if args.max_steps and global_step >= args.max_steps:
