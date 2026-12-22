@@ -59,10 +59,13 @@ stays frozen and in eval mode.
 | Term | Weight | Added in |
 |---|---|---|
 | Mel L1 | 1.0 | baseline |
-| CTC | TBD | content head |
+| CTC (`ctc_weight`) | 0.5 | content head |
 | Pair consistency | TBD | four heads |
 | Gradient reversal + cross-covariance | TBD | disentanglement |
 
+The content head is trained with CTC on the transcript from A's pair labels:
+`model.text_to_ids(text)` produces the target ids and `model.greedy_decode(logits)`
+turns frame logits back into ids, which `model.ids_to_text()` maps to a transcript.
 Training stops early with a clear message if A's prepared data or C's `mel()` is missing.
 
 ## Evaluation

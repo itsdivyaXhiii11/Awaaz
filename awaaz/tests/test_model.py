@@ -94,9 +94,68 @@ def test_scheduler_warmup_then_cosine():
     scheduler = train.build_scheduler(opt, {"warmup_steps": 10}, total_steps=110)
     rates = [scheduler.get_last_lr()[0]]
     for _ in range(110):
+        opt.step()
         scheduler.step()
         rates.append(scheduler.get_last_lr()[0])
     assert rates[0] == pytest.approx(0.1)  # warmup starts small
     assert rates[9] == pytest.approx(1.0)  # reaches lr at the end of warmup
     assert rates[-1] < 0.01  # cosine decays to ~0
     assert rates[9:60] == sorted(rates[9:60], reverse=True)
+
+
+def test_text_tokenizer():
+    ids = model.text_to_ids("Awaaz, it's 2026!")
+    assert ids.dtype == torch.long
+    assert model.ids_to_text(ids) == "awaaz it's"
+    assert model.BLANK not in ids.tolist()
+    assert model.text_to_ids("").numel() == 0
+    # every id maps back to its character (space is trimmed when it is the whole text)
+    for ch, idx in model.CHAR_TO_ID.items():
+        if ch == " ":
+            ids = model.text_to_ids("a b")
+            assert ids.tolist() == [model.CHAR_TO_ID["a"], idx, model.CHAR_TO_ID["b"]]
+        else:
+            assert model.text_to_ids(ch).tolist() == [idx]
+            assert model.ids_to_text([idx]) == ch
+
+
+def test_greedy_decode_collapses_repeats_and_drops_blank():
+    blank = model.BLANK
+    seq = [blank, 5, 5, blank, 5, 7, 7, blank]
+    logits = torch.full((len(seq), len(model.CONTENT_VOCAB) + 1), -10.0)
+    for frame, token in enumerate(seq):
+        logits[frame, token] = 10.0
+    assert model.greedy_decode(logits) == [5, 5, 7]
+    expected = "".join(model.ID_TO_CHAR[i] for i in [5, 5, 7])
+    assert model.ids_to_text(model.greedy_decode(logits)) == expected
+    # lengths respected per batch item
+    batch = logits.unsqueeze(0).repeat(2, 1, 1)
+    assert model.greedy_decode(batch, lengths=[2, 8]) == [[5], [5, 5, 7]]
+
+
+def test_ctc_loss_and_logits_head():
+    m = _tiny()
+    codes = m.encode(torch.randn(16000), return_logits=True)
+    logits = codes["content_logits"]
+    assert logits.shape == (49, len(model.CONTENT_VOCAB) + 1)
+    assert "content_logits" not in m.encode(torch.randn(16000))
+
+    target = model.text_to_ids("hello")
+    loss = losses.ctc_loss(logits, target, logits.shape[0], target.shape[0])
+    assert loss.dim() == 0 and torch.isfinite(loss)
+    loss.backward()
+    assert m.content_head.weight.grad is not None
+    assert float(m.content_head.weight.grad.abs().sum()) > 0
+
+    # a confident, correctly aligned sequence gives a near-zero loss
+    v = len(model.CONTENT_VOCAB) + 1
+    frames = 3 * target.shape[0]
+    confident = torch.full((frames, v), -15.0)
+    confident[:, model.BLANK] = 15.0
+    for i, idx in enumerate(target.tolist()):
+        confident[3 * i + 1, model.BLANK] = -15.0
+        confident[3 * i + 1, idx] = 15.0
+    assert float(losses.ctc_loss(confident, target, frames, target.shape[0])) < 0.01
+    # shorter than the target: zero_infinity keeps it finite
+    short = torch.zeros(2, v)
+    assert torch.isfinite(losses.ctc_loss(short, target, 2, target.shape[0]))
