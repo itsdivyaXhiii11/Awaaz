@@ -42,7 +42,28 @@ and falls back to the same values until then.
 
 ## Training
 
-Add the loss terms, weights and schedule here.
+```bash
+python -m src.train --config configs/train.yaml --run-name baseline
+```
+
+Reads `configs/train.yaml`, takes clips from A's `get_pairs(split, kind)`, and writes
+`ckpt/<run-name>/last.pt`, `best.pt` (lowest validation loss) and `log.jsonl`.
+`--resume` continues from `last.pt`; `--epochs` and `--max-steps` override the config
+for smoke tests.
+
+The baseline objective is mel L1 (`losses.mel_l1_loss`) between `decode(encode(wav))`
+and C's `audio.mel(wav)`, trimmed to the shorter of the two. Optimiser is AdamW with
+linear warmup then cosine decay, gradient clipping from `grad_clip`, and the encoder
+stays frozen and in eval mode.
+
+| Term | Weight | Added in |
+|---|---|---|
+| Mel L1 | 1.0 | baseline |
+| CTC | TBD | content head |
+| Pair consistency | TBD | four heads |
+| Gradient reversal + cross-covariance | TBD | disentanglement |
+
+Training stops early with a clear message if A's prepared data or C's `mel()` is missing.
 
 ## Evaluation
 
