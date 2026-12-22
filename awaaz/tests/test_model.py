@@ -4,7 +4,7 @@ import pytest
 import torch
 from transformers import WavLMConfig, WavLMModel
 
-from src import model
+from src import losses, model, train
 
 
 def _tiny():
@@ -53,3 +53,50 @@ def test_shortest_supported_wav():
 def test_short_wav_rejected():
     with pytest.raises(ValueError):
         _tiny().encode(torch.randn(399))
+
+
+def test_resample_to_mel_rate():
+    feat = torch.randn(80, 49)
+    assert model.resample_to_mel_rate(feat).shape == (80, model.decoder_frames(49))
+    assert model.resample_to_mel_rate(feat, 100).shape == (80, 100)
+    assert torch.equal(model.resample_to_mel_rate(feat, 49), feat)
+    with pytest.raises(ValueError):
+        model.resample_to_mel_rate(torch.randn(49))
+
+
+def test_mel_l1_loss():
+    a = torch.rand(80, 62)
+    assert float(losses.mel_l1_loss(a, a)) == 0.0
+    assert float(losses.mel_l1_loss(a, a + 1.0)) == pytest.approx(1.0)
+    # decode() is 1-2 frames short of audio.mel(); the loss trims to the shorter one
+    assert losses.mel_l1_loss(a, torch.rand(80, 63)).shape == torch.Size([])
+    with pytest.raises(ValueError):
+        losses.mel_l1_loss(a, torch.rand(64, 62))
+
+
+def test_checkpoint_roundtrip(tmp_path):
+    m = _tiny()
+    opt = torch.optim.AdamW([p for p in m.parameters() if p.requires_grad], lr=1e-4)
+    path = tmp_path / "last.pt"
+    train.save_checkpoint(
+        path, {"model": m.state_dict(), "optimizer": opt.state_dict(), "epoch": 3}
+    )
+    state = train.load_checkpoint(path)
+    other = _tiny()
+    other.load_state_dict(state["model"])
+    assert state["epoch"] == 3
+    for key, value in m.state_dict().items():
+        assert torch.equal(value, other.state_dict()[key]), key
+
+
+def test_scheduler_warmup_then_cosine():
+    opt = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1.0)
+    scheduler = train.build_scheduler(opt, {"warmup_steps": 10}, total_steps=110)
+    rates = [scheduler.get_last_lr()[0]]
+    for _ in range(110):
+        scheduler.step()
+        rates.append(scheduler.get_last_lr()[0])
+    assert rates[0] == pytest.approx(0.1)  # warmup starts small
+    assert rates[9] == pytest.approx(1.0)  # reaches lr at the end of warmup
+    assert rates[-1] < 0.01  # cosine decays to ~0
+    assert rates[9:60] == sorted(rates[9:60], reverse=True)

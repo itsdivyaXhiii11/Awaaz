@@ -68,6 +68,21 @@ def decoder_frames(n_frames):
     return math.ceil(n_frames * ENCODER_HOP / HOP_LENGTH)
 
 
+def resample_to_mel_rate(features, frames=None):
+    """Resize WavLM-rate features (C, T) to the mel frame rate, (C, frames), by linear
+    interpolation along time. `frames` defaults to `decoder_frames(T)`."""
+    if features.dim() != 2:
+        raise ValueError(f"features must be (C, T), got {tuple(features.shape)}")
+    if frames is None:
+        frames = decoder_frames(features.shape[-1])
+    if frames == features.shape[-1]:
+        return features
+    out = F.interpolate(
+        features.unsqueeze(0), size=frames, mode="linear", align_corners=False
+    )
+    return out[0]
+
+
 def load_config(path=None):
     """Read configs/train.yaml, falling back to the built-in sizes."""
     cfg = {
@@ -149,6 +164,12 @@ class Awaaz(nn.Module):
     def _hidden_size(self):
         return int(getattr(self.encoder.config, "hidden_size", 768))
 
+    def train(self, mode=True):
+        """Keep the frozen encoder in eval mode: dropout must not touch its features."""
+        super().train(mode)
+        self.encoder.eval()
+        return self
+
     # -- interface ---------------------------------------------------------
     def encode(self, wav, return_logits=False):
         """Waveform (N,) or (1, N) at 16 kHz -> dict of four codes."""
@@ -182,11 +203,8 @@ class Awaaz(nn.Module):
         c = self.cond(cond).unsqueeze(1).expand(-1, x.shape[1], -1)  # 1, T, emb
         x = torch.cat([x, c], dim=-1).transpose(1, 2)  # 1, 2*emb, T
 
-        mel = self.decoder(x)  # 1, n_mels, T
-        target = decoder_frames(content.shape[1])
-        if target != mel.shape[-1]:
-            mel = F.interpolate(mel, size=target, mode="linear", align_corners=False)
-        return mel[0]
+        mel = self.decoder(x)[0]  # n_mels, T
+        return resample_to_mel_rate(mel)
 
     # -- internals ---------------------------------------------------------
     def _hidden(self, wav):
