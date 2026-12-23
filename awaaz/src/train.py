@@ -52,15 +52,12 @@ def load_checkpoint(path, map_location="cpu"):
     return torch.load(path, map_location=map_location, weights_only=False)
 
 
-def collect_clips(split, kinds, max_pairs=None):
-    """(waveform, transcript) for every clip A can give us in one split."""
-    clips = []
+def collect_pairs(split, kinds, max_pairs=None):
+    """(wav_a, wav_b, labels) for every single-factor pair A can give us in one split."""
+    pairs = []
     for kind in kinds:
-        pairs = get_pairs(split, kind, max_pairs=max_pairs)
-        for wav_a, wav_b, labels in pairs:
-            clips.append((wav_a, labels["a"].get("text", "")))
-            clips.append((wav_b, labels["b"].get("text", "")))
-    return clips
+        pairs.extend(get_pairs(split, kind, max_pairs=max_pairs))
+    return pairs
 
 
 def to_mel(wav):
@@ -88,58 +85,84 @@ def ctc_loss_for(model_, logits, text, device):
     return losses.ctc_loss(logits, ids, logits.shape[0], ids.shape[0])
 
 
-def run_epoch(
-    model_, clips, optimizer, device, max_steps=0, step=0, grad_clip=1.0, ctc_weight=0.0
-):
-    model_.train()
-    l1_total, ctc_total, ctc_count, count = 0.0, 0.0, 0, 0
-    for wav, text in clips:
+class _Stats:
+    """Running mean of the loss components, for epoch logs."""
+
+    def __init__(self):
+        self.totals, self.counts = {}, {}
+
+    def add(self, name, value):
+        self.totals[name] = self.totals.get(name, 0.0) + value
+        self.counts[name] = self.counts.get(name, 0) + 1
+
+    def means(self):
+        return {name: self.totals[name] / self.counts[name] for name in self.totals}
+
+
+def pair_loss(model_, pair, device, ctc_weight, consistency_weight, stats):
+    """Loss for one pair: mel L1 on both clips, CTC on both transcripts, and
+    consistency between the codes of the factors the pair shares."""
+    wav_a, wav_b, labels = pair
+    loss = 0.0
+    codes = {}
+    for side, wav in (("a", wav_a), ("b", wav_b)):
         x = torch.as_tensor(wav, dtype=torch.float32, device=device)
         target = to_mel(wav).to(device)
-        codes = model_.encode(x, return_logits=True)
-        logits = codes.pop("content_logits")
-        l1 = losses.mel_l1_loss(model_.decode(codes), target)
-        loss = l1
+        code = model_.encode(x, return_logits=True)
+        codes[side] = code
+
+        l1 = losses.mel_l1_loss(model_.decode(code), target)
+        loss = loss + l1
+        stats.add("l1", float(l1.detach()))
 
         if ctc_weight:
-            ctc = ctc_loss_for(model_, logits, text, device)
+            ctc = ctc_loss_for(model_, code["content_logits"], labels[side].get("text", ""), device)
             if ctc is not None:
                 loss = loss + ctc_weight * ctc
-                ctc_total += float(ctc.detach())
-                ctc_count += 1
+                stats.add("ctc", float(ctc.detach()))
 
+    if consistency_weight:
+        cons = losses.pair_consistency_loss(codes["a"], codes["b"], labels.get("same", []))
+        loss = loss + consistency_weight * cons
+        stats.add("cons", float(cons.detach()))
+    return loss
+
+
+def run_epoch(
+    model_,
+    pairs,
+    optimizer,
+    device,
+    max_steps=0,
+    step=0,
+    grad_clip=1.0,
+    ctc_weight=0.0,
+    consistency_weight=0.0,
+):
+    model_.train()
+    stats = _Stats()
+    for pair in pairs:
         optimizer.zero_grad(set_to_none=True)
+        loss = pair_loss(model_, pair, device, ctc_weight, consistency_weight, stats)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(
             [p for p in model_.parameters() if p.requires_grad], grad_clip
         )
         optimizer.step()
 
-        l1_total += float(l1.detach())
-        count += 1
         step += 1
         if max_steps and step >= max_steps:
             break
-    return l1_total / max(count, 1), (ctc_total / ctc_count if ctc_count else None), count, step
+    return stats.means(), step
 
 
 @torch.no_grad()
-def evaluate(model_, clips, device, ctc_weight=0.0):
+def evaluate(model_, pairs, device, ctc_weight=0.0, consistency_weight=0.0):
     model_.eval()
-    l1_total, ctc_total, ctc_count, count = 0.0, 0.0, 0, 0
-    for wav, text in clips:
-        x = torch.as_tensor(wav, dtype=torch.float32, device=device)
-        target = to_mel(wav).to(device)
-        codes = model_.encode(x, return_logits=True)
-        logits = codes.pop("content_logits")
-        l1_total += float(losses.mel_l1_loss(model_.decode(codes), target))
-        if ctc_weight:
-            ctc = ctc_loss_for(model_, logits, text, device)
-            if ctc is not None:
-                ctc_total += float(ctc)
-                ctc_count += 1
-        count += 1
-    return l1_total / max(count, 1), (ctc_total / ctc_count if ctc_count else None)
+    stats = _Stats()
+    for pair in pairs:
+        pair_loss(model_, pair, device, ctc_weight, consistency_weight, stats)
+    return stats.means()
 
 
 def build_optimizer(model_, cfg):
@@ -178,20 +201,20 @@ def main(argv=None):
     log_path = run_dir / "log.jsonl"
 
     try:
-        train_clips = collect_clips("train", KINDS)
-        val_clips = collect_clips("val", KINDS)
+        train_pairs = collect_pairs("train", KINDS)
+        val_pairs = collect_pairs("val", KINDS)
     except NotImplementedError:
         raise SystemExit("src.data.get_pairs is not implemented yet (owner A)") from None
     except FileNotFoundError as exc:
         raise SystemExit(f"A's prepared data is missing: {exc}") from None
-    if not train_clips:
-        raise SystemExit("no training clips; run A's data preparation first")
+    if not train_pairs:
+        raise SystemExit("no training pairs; run A's data preparation first")
     preflight()
 
     model_ = model.Awaaz(config=cfg).to(device)
 
     epochs = int(cfg.get("epochs", 1))
-    steps_per_epoch = len(train_clips)
+    steps_per_epoch = len(train_pairs)
     total_steps = epochs * steps_per_epoch
 
     optimizer = build_optimizer(model_, cfg)
@@ -211,38 +234,43 @@ def main(argv=None):
         best_val = state.get("best_val", best_val)
         print(f"resumed {last_path} at epoch {start_epoch}, step {global_step}")
 
-    print(f"device={device} clips={len(train_clips)} steps/epoch={steps_per_epoch}")
+    print(f"device={device} pairs={len(train_pairs)} steps/epoch={steps_per_epoch}")
 
     for epoch in range(start_epoch, epochs):
         started = time.time()
         ctc_weight = float(cfg.get("ctc_weight", 0.0))
-        train_l1, train_ctc, steps, global_step = run_epoch(
+        consistency_weight = float(cfg.get("consistency_weight", 0.0))
+        train_mean, steps, global_step = run_epoch(
             model_,
-            train_clips,
+            train_pairs,
             optimizer,
             device,
             args.max_steps,
             global_step,
             float(cfg.get("grad_clip", 1.0)),
             ctc_weight,
+            consistency_weight,
         )
-        if val_clips:
-            val_l1, val_ctc = evaluate(model_, val_clips, device, ctc_weight)
-        else:
-            val_l1, val_ctc = float("nan"), None
+        val_mean = (
+            evaluate(model_, val_pairs, device, ctc_weight, consistency_weight)
+            if val_pairs
+            else {}
+        )
         for _ in range(steps):
             scheduler.step()
 
         record = {
             "epoch": epoch,
             "step": global_step,
-            "train_l1": round(train_l1, 6),
-            "val_l1": None if math.isnan(val_l1) else round(val_l1, 6),
-            "train_ctc": None if train_ctc is None else round(train_ctc, 6),
-            "val_ctc": None if val_ctc is None else round(val_ctc, 6),
             "lr": round(scheduler.get_last_lr()[0], 8),
             "seconds": round(time.time() - started, 1),
         }
+        for name in ("l1", "ctc", "cons"):
+            record[f"train_{name}"] = (
+                round(train_mean[name], 6) if name in train_mean else None
+            )
+            record[f"val_{name}"] = round(val_mean[name], 6) if name in val_mean else None
+        val_l1 = val_mean.get("l1", float("nan"))
         with open(log_path, "a") as f:
             f.write(json.dumps(record) + "\n")
         print(json.dumps(record))

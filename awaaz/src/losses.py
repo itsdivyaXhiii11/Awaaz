@@ -23,6 +23,36 @@ def mel_l1_loss(pred, target, reduction="mean"):
     return F.l1_loss(pred[:, :frames], target[:, :frames], reduction=reduction)
 
 
+def pair_consistency_loss(codes_a, codes_b, same_factors, content_key="content_logits"):
+    """L1 between the codes of a pair that must agree because they share that factor.
+
+    codes_a, codes_b: dicts from `encode(..., return_logits=True)`, on one device.
+    same_factors: factors held equal in both clips, e.g. A's `labels["same"]`.
+    Content is compared on `content_logits` when present (same sentence, so the frame
+    sequences match after trimming to the shorter one), otherwise on the ids. The
+    speaker, style and room vectors are compared directly. Returns a scalar mean over
+    the shared factors; raises ValueError when there is no shared factor.
+    """
+    same = [f for f in same_factors if f in ("content", "speaker", "style", "room")]
+    if not same:
+        raise ValueError(f"no shared factor to compare: {same_factors!r}")
+
+    total = None
+    for factor in same:
+        if factor == "content" and content_key in codes_a and content_key in codes_b:
+            a, b = codes_a[content_key], codes_b[content_key]
+            frames = min(a.shape[0], b.shape[0])
+            term = F.l1_loss(a[:frames], b[:frames])
+        elif factor == "content":
+            a, b = codes_a["content"].float(), codes_b["content"].float()
+            frames = min(a.shape[0], b.shape[0])
+            term = F.l1_loss(a[:frames], b[:frames])
+        else:
+            term = F.l1_loss(codes_a[factor].float(), codes_b[factor].float())
+        total = term if total is None else total + term
+    return total / len(same)
+
+
 def ctc_loss(logits, targets, input_lengths, target_lengths, blank=0):
     """CTC loss on unnormalised content logits.
 

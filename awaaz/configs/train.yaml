@@ -23,6 +23,7 @@ warmup_steps: 500
 num_workers: 4
 grad_clip: 1.0
 ctc_weight: 0.5
+consistency_weight: 0.5
 
 # Checkpoints
 ckpt_dir: ckpt
