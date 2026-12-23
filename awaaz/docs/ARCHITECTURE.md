@@ -61,13 +61,33 @@ stays frozen and in eval mode.
 | Mel L1 | 1.0 | baseline |
 | CTC (`ctc_weight`) | 0.5 | content head |
 | Pair consistency (`consistency_weight`) | 0.5 | four heads |
-| Gradient reversal + cross-covariance | TBD | disentanglement |
+| Adversarial probes (`adv_weight`, `ramp_steps`) | 0.05 | disentanglement |
+| Cross-covariance (`cross_cov_weight`, `ramp_steps`) | 0.05 | disentanglement |
 
 Pair consistency (`losses.pair_consistency_loss`) averages the L1 distance between the
 codes of the factors a pair shares (A's `labels["same"]`): speaker, style and room
 vectors directly, content on the frame logits trimmed to the shorter sequence.
 `model.swap_codes(codes_a, codes_b, factor)` builds the swapped four-code dict that
 `decode()` consumes.
+
+Disentanglement has two terms, both ramped linearly from 0 to their weight over
+`ramp_steps` optimizer steps (`losses.ramp_weight`):
+
+- Adversarial probes (`losses.AdversarialProbes`): one small MLP `CodeProbe` for each
+  ordered (code, factor) pair where the factor is not the code itself (12 probes), e.g.
+  speaker probe reading the content code. Each probe reads its code through
+  `losses.gradient_reverse`, so the probe learns to predict the factor normally while
+  the code receives the negated gradient and learns to hide it. Probe class labels come
+  from the training split's pair metadata (`sentence_id` for content, `speaker`,
+  `style`, `room_id`), mapped to indices by `train.build_vocabs`. Probes are saved in
+  the checkpoint under `"probes"` and optimised with the model. The content code probed
+  is the mean of its frame logits over time.
+- Cross-covariance (`losses.cross_covariance_loss`): each code in the batch is
+  standardised across clips, then the mean squared entry of the cross-covariance
+  between every pair of codes is penalised.
+
+One optimizer step consumes `batch_size` pairs in `configs/train.yaml`; the two
+batch-level terms read the codes of all clips in that batch.
 
 The content head is trained with CTC on the transcript from A's pair labels:
 `model.text_to_ids(text)` produces the target ids and `model.greedy_decode(logits)`

@@ -14,7 +14,7 @@ n_mels: 80
 hop_length: 256
 win_length: 1024
 
-# Training
+# Training (batch_size = pairs per optimizer step)
 batch_size: 8
 epochs: 30
 lr: 0.0003
@@ -24,6 +24,11 @@ num_workers: 4
 grad_clip: 1.0
 ctc_weight: 0.5
 consistency_weight: 0.5
+
+# Disentanglement (both ramped linearly from 0 over ramp_steps steps)
+adv_weight: 0.05
+cross_cov_weight: 0.05
+ramp_steps: 2000
 
 # Checkpoints
 ckpt_dir: ckpt
