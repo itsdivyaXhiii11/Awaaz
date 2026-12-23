@@ -64,14 +64,18 @@ def collect_clips(split, kinds, max_pairs=None):
 
 
 def to_mel(wav):
-    """Reference mel from C's audio module, as a float tensor."""
+    """Reference mel from C's audio module as a float tensor.
+
+    Clips from A arrive as numpy arrays; C's `audio.mel()` takes a float tensor.
+    """
+    wav = torch.as_tensor(wav, dtype=torch.float32)
     return torch.as_tensor(audio.mel(wav), dtype=torch.float32)
 
 
 def preflight():
     """Fail fast, before downloading WavLM weights, when another owner's code is a stub."""
     try:
-        audio.mel(np.zeros(SAMPLE_RATE, dtype=np.float32))
+        audio.mel(torch.zeros(SAMPLE_RATE, dtype=torch.float32))
     except NotImplementedError:
         raise SystemExit("src.audio.mel is not implemented yet (owner C); cannot train") from None
 
