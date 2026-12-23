@@ -159,3 +159,50 @@ def test_ctc_loss_and_logits_head():
     # shorter than the target: zero_infinity keeps it finite
     short = torch.zeros(2, v)
     assert torch.isfinite(losses.ctc_loss(short, target, 2, target.shape[0]))
+
+
+def test_pair_consistency_loss():
+    m = _tiny()
+    codes = m.encode(torch.randn(16000), return_logits=True)
+    same = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in codes.items()}
+    assert float(losses.pair_consistency_loss(codes, same, model.FACTORS).detach()) == 0.0
+
+    moved = dict(same)
+    moved["speaker"] = same["speaker"] + 1.0
+    # speaker off by 1, style identical -> mean over the shared factors is 0.5
+    cons = losses.pair_consistency_loss(codes, moved, ["speaker", "style"])
+    assert float(cons.detach()) == pytest.approx(0.5)
+    with pytest.raises(ValueError):
+        losses.pair_consistency_loss(codes, same, ["gender"])
+
+    # content logits of different frame counts are trimmed to the shorter one
+    short = dict(same)
+    short["content_logits"] = same["content_logits"][:-2]
+    trimmed = losses.pair_consistency_loss(codes, short, ["content"])
+    assert torch.isfinite(trimmed.detach())
+
+
+def test_swap_codes_and_decode():
+    m = _tiny()
+    a = m.encode(torch.randn(16000), return_logits=True)
+    b = m.encode(torch.randn(16000), return_logits=True)
+
+    for factor in model.FACTORS:
+        swapped = model.swap_codes(a, b, factor)
+        assert set(swapped) == set(model.FACTORS)
+        assert "content_logits" not in swapped
+        assert torch.equal(swapped[factor], b[factor])
+        for other in model.FACTORS:
+            if other != factor:
+                assert torch.equal(swapped[other], a[other])
+        manual = {k: a[k] for k in model.FACTORS}
+        manual[factor] = b[factor]
+        assert torch.equal(m.decode(swapped), m.decode(manual))
+        assert m.decode(swapped).shape == (
+            model.N_MELS,
+            model.decoder_frames(swapped["content"].shape[0]),
+        )
+    with pytest.raises(ValueError):
+        model.swap_codes(a, b, "gender")
+    with pytest.raises(KeyError):
+        model.swap_codes(a, {"content": b["content"]}, "style")

@@ -60,8 +60,14 @@ stays frozen and in eval mode.
 |---|---|---|
 | Mel L1 | 1.0 | baseline |
 | CTC (`ctc_weight`) | 0.5 | content head |
-| Pair consistency | TBD | four heads |
+| Pair consistency (`consistency_weight`) | 0.5 | four heads |
 | Gradient reversal + cross-covariance | TBD | disentanglement |
+
+Pair consistency (`losses.pair_consistency_loss`) averages the L1 distance between the
+codes of the factors a pair shares (A's `labels["same"]`): speaker, style and room
+vectors directly, content on the frame logits trimmed to the shorter sequence.
+`model.swap_codes(codes_a, codes_b, factor)` builds the swapped four-code dict that
+`decode()` consumes.
 
 The content head is trained with CTC on the transcript from A's pair labels:
 `model.text_to_ids(text)` produces the target ids and `model.greedy_decode(logits)`

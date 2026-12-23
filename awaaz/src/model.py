@@ -275,6 +275,27 @@ class Awaaz(nn.Module):
         return x.unsqueeze(0)
 
 
+FACTORS = ("content", "speaker", "style", "room")
+
+
+def swap_codes(codes_a, codes_b, factor):
+    """Copy `codes_a` with one factor replaced by the value from `codes_b`.
+
+    factor: "speaker" | "style" | "room" | "content". Extra keys such as
+    "content_logits" are dropped, so the result is a clean four-code dict ready
+    for `decode`. Neither input dict is modified.
+    """
+    if factor not in FACTORS:
+        raise ValueError(f"factor must be one of {FACTORS}, got {factor!r}")
+    if factor not in codes_b:
+        raise KeyError(f"codes_b has no {factor!r} code")
+    out = {key: codes_a[key] for key in FACTORS if key in codes_a}
+    if factor not in out:
+        raise KeyError(f"codes_a has no {factor!r} code")
+    out[factor] = codes_b[factor]
+    return out
+
+
 _default_model = None
 
 
