@@ -206,3 +206,140 @@ def test_swap_codes_and_decode():
         model.swap_codes(a, b, "gender")
     with pytest.raises(KeyError):
         model.swap_codes(a, {"content": b["content"]}, "style")
+
+
+def test_gradient_reverse_negates_gradients():
+    x = torch.ones(2, 3, requires_grad=True)
+    y = losses.gradient_reverse(x, 0.25)
+    assert torch.equal(y, x)  # identity in the forward pass
+    y.sum().backward()
+    assert torch.allclose(x.grad, torch.full_like(x, -0.25))
+    assert losses.gradient_reverse(x).shape == x.shape
+
+
+def test_ramp_weight():
+    assert losses.ramp_weight(0, 0.05, 2000) == pytest.approx(0.05 / 2000)
+    assert losses.ramp_weight(999, 0.05, 2000) == pytest.approx(0.025)
+    assert losses.ramp_weight(1999, 0.05, 2000) == pytest.approx(0.05)
+    assert losses.ramp_weight(5000, 0.05, 2000) == pytest.approx(0.05)
+    assert losses.ramp_weight(0, 0.05, 0) == pytest.approx(0.05)
+    assert losses.ramp_weight(3, 0.0, 100) == 0.0
+
+
+def test_adversarial_probes():
+    torch.manual_seed(0)
+    code_dims = {"content": 10, "speaker": 6, "style": 4, "room": 5}
+    factor_classes = {"content": 7, "speaker": 3, "style": 2, "room": 2}
+    probes = losses.AdversarialProbes(code_dims, factor_classes, hidden=16)
+    names = set(probes.probes)
+    assert len(names) == 12
+    assert "content__speaker" in names and "speaker__content" in names
+    assert not any(name.split("__")[0] == name.split("__")[1] for name in names)
+
+    batch = 12
+    codes = {f: torch.randn(batch, d) for f, d in code_dims.items()}
+    targets = {f: torch.randint(0, n, (batch,)) for f, n in factor_classes.items()}
+
+    # gradient into the code is the negation of the plain probe gradient
+    probe = losses.CodeProbe(4, 3, hidden=8)
+    x = torch.randn(batch, 4)
+    reversed_input = x.clone().requires_grad_(True)
+    plain_input = x.clone().requires_grad_(True)
+    torch.nn.functional.cross_entropy(
+        probe(reversed_input, 1.0), targets["speaker"]
+    ).backward()
+    torch.nn.functional.cross_entropy(probe.net(plain_input), targets["speaker"]).backward()
+    assert torch.allclose(reversed_input.grad, -plain_input.grad, atol=1e-6)
+
+    # optimising the code against the probe makes the plain probe lose accuracy
+    raw = torch.randn(batch, 4)
+    plain_before = float(
+        torch.nn.functional.cross_entropy(probe.net(raw), targets["speaker"]).detach()
+    )
+    code = raw.clone().requires_grad_(True)
+    opt = torch.optim.SGD([code], lr=0.2)
+    for _ in range(30):
+        opt.zero_grad()
+        torch.nn.functional.cross_entropy(probe(code, 1.0), targets["speaker"]).backward()
+        opt.step()
+    plain_after = float(
+        torch.nn.functional.cross_entropy(probe.net(code), targets["speaker"]).detach()
+    )
+    assert plain_after > plain_before
+
+    # probes train on fixed codes: loss falls without any code moving
+    opt = torch.optim.Adam(probes.parameters(), lr=1e-2)
+    first = float(probes(codes, targets).detach())
+    for _ in range(150):
+        opt.zero_grad()
+        loss = probes(codes, targets)
+        loss.backward()
+        opt.step()
+    assert float(probes(codes, targets).detach()) < first * 0.5
+
+
+def test_cross_covariance_loss():
+    torch.manual_seed(0)
+    batch = 512
+    indep = {f: torch.randn(batch, 8) for f in model.FACTORS}
+    near_zero = float(losses.cross_covariance_loss(indep).detach())
+    assert 0.0 <= near_zero < 0.05
+
+    corr = {f: torch.randn(batch, 8) for f in model.FACTORS}
+    corr["style"] = corr["speaker"] + 0.01 * torch.randn(batch, 8)
+    # standardised copies have 1 on the diagonal, so (1/D) of the entries are 1
+    corr["style"] = corr["speaker"] + 0.01 * torch.randn(batch, 8)
+    assert float(losses.cross_covariance_loss(corr).detach()) > near_zero + 0.01
+
+    single = losses.cross_covariance_loss({"speaker": torch.randn(8, 3)})
+    assert float(single.detach()) == 0.0
+
+    a = torch.randn(64, 4, requires_grad=True)
+    b = (2 * a + torch.randn(64, 4)).detach().requires_grad_()
+    loss = losses.cross_covariance_loss({"speaker": a, "style": b})
+    loss.backward()
+    assert torch.isfinite(a.grad).all()
+    assert torch.isfinite(b.grad).all()
+
+
+def test_build_vocabs_and_clip_rows():
+    pairs = [
+        (
+            "",
+            "",
+            {
+                "a": {"sentence_id": "s2", "speaker": "p1", "style": "sad", "room_id": "r1"},
+                "b": {"sentence_id": "s1", "speaker": "p0", "style": "sad", "room_id": "r2"},
+            },
+        ),
+        (
+            "",
+            "",
+            {
+                "a": {"sentence_id": "s1", "speaker": "p0", "style": "happy", "room_id": "r1"},
+                "b": {"sentence_id": "s2", "speaker": "p1", "style": "happy", "room_id": "r2"},
+            },
+        ),
+    ]
+    vocabs = train.build_vocabs(pairs)
+    assert vocabs["content"] == {"s1": 0, "s2": 1}
+    assert vocabs["speaker"] == {"p0": 0, "p1": 1}
+    assert vocabs["style"] == {"happy": 0, "sad": 1}
+    assert vocabs["room"] == {"r1": 0, "r2": 1}
+
+    meta = {"sentence_id": "s2", "speaker": "p1", "style": "happy", "room_id": "r2"}
+    assert train.clip_targets(meta, vocabs) == {
+        "content": 1,
+        "speaker": 1,
+        "style": 0,
+        "room": 1,
+    }
+    assert train.clip_targets({"speaker": "p0"}, vocabs) == {"speaker": 0}
+
+    m = _tiny()
+    code = m.encode(torch.randn(16000), return_logits=True)
+    row = train.clip_code_row(code)
+    assert set(row) == set(model.FACTORS)
+    assert row["content"].shape == (m.content_head.out_features,)
+    for factor in ("speaker", "style", "room"):
+        assert torch.equal(row[factor], code[factor])

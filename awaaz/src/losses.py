@@ -3,6 +3,111 @@
 import torch
 import torch.nn.functional as F
 
+FACTORS = ("content", "speaker", "style", "room")
+
+
+class _GradientReversal(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, coeff):
+        ctx.coeff = float(coeff)
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, grad):
+        return -ctx.coeff * grad, None
+
+
+def gradient_reverse(x, coeff=1.0):
+    """Identity in the forward pass; multiplies the gradient by `-coeff` in backward."""
+    return _GradientReversal.apply(x, coeff)
+
+
+def ramp_weight(step, target, ramp_steps):
+    """Linear ramp from 0 to `target` over `ramp_steps` optimizer steps, then constant."""
+    if not target:
+        return 0.0
+    if ramp_steps <= 0:
+        return float(target)
+    return float(target) * min(1.0, (step + 1) / float(ramp_steps))
+
+
+class CodeProbe(torch.nn.Module):
+    """Small classifier that reads one code through a gradient reversal layer.
+
+    The probe learns normally; the code it reads receives the negated gradient.
+    """
+
+    def __init__(self, dim, n_classes, hidden=128):
+        super().__init__()
+        self.net = torch.nn.Sequential(
+            torch.nn.Linear(dim, hidden),
+            torch.nn.GELU(),
+            torch.nn.Linear(hidden, n_classes),
+        )
+
+    def forward(self, code, coeff=1.0):
+        return self.net(gradient_reverse(code, coeff))
+
+
+class AdversarialProbes(torch.nn.Module):
+    """One probe per (code, factor) pair where the factor is not the code itself.
+
+    Inputs are a batch of code summaries {factor: (B, D)} and class targets
+    {factor: LongTensor[B]}. The forward pass returns the mean cross-entropy over
+    all probes as a scalar, with gradients reversed into the codes.
+    """
+
+    def __init__(self, code_dims, factor_classes, hidden=128):
+        super().__init__()
+        self.probes = torch.nn.ModuleDict()
+        for code in FACTORS:
+            for target in FACTORS:
+                if code == target:
+                    continue
+                if code not in code_dims or target not in factor_classes:
+                    continue
+                self.probes[f"{code}__{target}"] = CodeProbe(
+                    int(code_dims[code]), int(factor_classes[target]), hidden
+                )
+
+    def forward(self, code_batch, targets, coeff=1.0):
+        terms = []
+        for name, probe in self.probes.items():
+            code, target = name.split("__")
+            if code in code_batch and target in targets:
+                terms.append(F.cross_entropy(probe(code_batch[code], coeff), targets[target]))
+        if not terms:
+            return next(iter(code_batch.values())).new_zeros(())
+        return torch.stack(terms).mean()
+
+
+def cross_covariance_loss(codes):
+    """Penalise linear correlation between every pair of codes in a batch.
+
+    codes: {factor: FloatTensor[B, D]} (content summarised to a vector per clip).
+    Each code is standardised across the batch, then the mean squared entry of the
+    cross-covariance `a^T b / (B - 1)` is averaged over all pairs of codes. Zero when
+    the codes are uncorrelated across the batch.
+    """
+    names = list(codes)
+    if len(names) < 2:
+        return next(iter(codes.values())).float().new_zeros(())
+    std = {}
+    for name in names:
+        x = codes[name].float()
+        x = x - x.mean(dim=0, keepdim=True)
+        x = x / (x.std(dim=0, keepdim=True) + 1e-6)
+        std[name] = x
+    total, pairs = None, 0
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            a, b = std[names[i]], std[names[j]]
+            cov = a.T @ b / max(a.shape[0] - 1, 1)
+            term = (cov**2).mean()
+            total = term if total is None else total + term
+            pairs += 1
+    return total / pairs
+
 
 def mel_l1_loss(pred, target, reduction="mean"):
     """L1 distance between a predicted and a reference mel-spectrogram.

@@ -17,6 +17,8 @@ from src.audio import SAMPLE_RATE
 from src.data import get_pairs
 
 KINDS = ("speaker", "style", "room", "content")
+FACTORS = model.FACTORS
+META_KEYS = {"content": "sentence_id", "speaker": "speaker", "style": "style", "room": "room_id"}
 
 
 def parse_args(argv=None):
@@ -99,12 +101,38 @@ class _Stats:
         return {name: self.totals[name] / self.counts[name] for name in self.totals}
 
 
-def pair_loss(model_, pair, device, ctc_weight, consistency_weight, stats):
-    """Loss for one pair: mel L1 on both clips, CTC on both transcripts, and
-    consistency between the codes of the factors the pair shares."""
+def build_vocabs(pairs):
+    """Class index per factor from A's pair metadata, for the adversarial probes."""
+    values = {factor: set() for factor in FACTORS}
+    for _wav_a, _wav_b, labels in pairs:
+        for side in ("a", "b"):
+            meta = labels.get(side, {})
+            for factor, key in META_KEYS.items():
+                if key in meta:
+                    values[factor].add(str(meta[key]))
+    return {f: {v: i for i, v in enumerate(sorted(vals))} for f, vals in values.items()}
+
+
+def clip_targets(meta, vocabs):
+    """Factor -> class index for one clip, skipping factors without a label or vocabulary."""
+    out = {}
+    for factor, key in META_KEYS.items():
+        if factor in vocabs and key in meta and str(meta[key]) in vocabs[factor]:
+            out[factor] = vocabs[factor][str(meta[key])]
+    return out
+
+
+def clip_code_row(code):
+    """One clip's codes as 1-D float vectors for the batch-level penalties."""
+    row = {f: code[f].float().reshape(-1) for f in ("speaker", "style", "room")}
+    row["content"] = code["content_logits"].float().mean(dim=0)
+    return row
+
+
+def pair_terms(model_, pair, device, ctc_weight, consistency_weight, stats):
+    """Per-pair losses (mel L1, CTC, consistency) as a list of scalar tensors."""
     wav_a, wav_b, labels = pair
-    loss = 0.0
-    codes = {}
+    terms, codes = [], {}
     for side, wav in (("a", wav_a), ("b", wav_b)):
         x = torch.as_tensor(wav, dtype=torch.float32, device=device)
         target = to_mel(wav).to(device)
@@ -112,44 +140,95 @@ def pair_loss(model_, pair, device, ctc_weight, consistency_weight, stats):
         codes[side] = code
 
         l1 = losses.mel_l1_loss(model_.decode(code), target)
-        loss = loss + l1
+        terms.append(l1)
         stats.add("l1", float(l1.detach()))
 
         if ctc_weight:
-            ctc = ctc_loss_for(model_, code["content_logits"], labels[side].get("text", ""), device)
+            meta = labels.get(side, {})
+            ctc = ctc_loss_for(model_, code["content_logits"], meta.get("text", ""), device)
             if ctc is not None:
-                loss = loss + ctc_weight * ctc
+                terms.append(ctc_weight * ctc)
                 stats.add("ctc", float(ctc.detach()))
 
     if consistency_weight:
         cons = losses.pair_consistency_loss(codes["a"], codes["b"], labels.get("same", []))
-        loss = loss + consistency_weight * cons
+        terms.append(consistency_weight * cons)
         stats.add("cons", float(cons.detach()))
-    return loss
+    return terms, codes
 
 
 def run_epoch(
     model_,
+    probes,
     pairs,
     optimizer,
     device,
-    max_steps=0,
+    *,
     step=0,
+    max_steps=0,
     grad_clip=1.0,
     ctc_weight=0.0,
     consistency_weight=0.0,
+    adv_weight=0.0,
+    cov_weight=0.0,
+    ramp_steps=0,
+    batch_size=1,
+    vocabs=None,
 ):
+    """One epoch over pairs. `batch_size` pairs are averaged into one optimizer step;
+    adversarial probes and the cross-covariance penalty read the whole batch."""
     model_.train()
+    probes.train()
     stats = _Stats()
-    for pair in pairs:
-        optimizer.zero_grad(set_to_none=True)
-        loss = pair_loss(model_, pair, device, ctc_weight, consistency_weight, stats)
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(
-            [p for p in model_.parameters() if p.requires_grad], grad_clip
-        )
-        optimizer.step()
+    pairs_per_step = max(1, int(batch_size))
+    for start in range(0, len(pairs), pairs_per_step):
+        chunk = pairs[start : start + pairs_per_step]
+        terms, rows = [], {factor: [] for factor in FACTORS}
+        targets = {factor: [] for factor in FACTORS}
+        for pair in chunk:
+            pair_loss_terms, codes = pair_terms(
+                model_, pair, device, ctc_weight, consistency_weight, stats
+            )
+            terms.extend(pair_loss_terms)
+            for side in ("a", "b"):
+                row = clip_code_row(codes[side])
+                for factor in FACTORS:
+                    rows[factor].append(row[factor])
+                for factor, idx in clip_targets(pair[2].get(side, {}), vocabs or {}).items():
+                    targets[factor].append(idx)
 
+        n_clips = len(chunk) * 2
+        batch_codes = {f: torch.stack(rows[f]).to(device) for f in FACTORS if rows[f]}
+        if probes is not None and batch_codes and n_clips > 1:
+            complete = {
+                f: torch.tensor(targets[f], dtype=torch.long, device=device)
+                for f in FACTORS
+                if len(targets[f]) == n_clips
+            }
+            if complete:
+                adv = probes(batch_codes, complete)
+                weight = losses.ramp_weight(step, adv_weight, ramp_steps)
+                if weight:
+                    terms.append(weight * adv)
+                    stats.add("adv", float(adv.detach()))
+        if cov_weight and len(batch_codes) > 1 and n_clips > 1:
+            cov = losses.cross_covariance_loss(batch_codes)
+            weight = losses.ramp_weight(step, cov_weight, ramp_steps)
+            if weight:
+                terms.append(weight * cov)
+                stats.add("cov", float(cov.detach()))
+
+        optimizer.zero_grad(set_to_none=True)
+        torch.stack(terms).sum().backward()
+        params = [
+            p
+            for m in (model_, probes)
+            if m is not None
+            for p in m.parameters()
+            if p.requires_grad
+        ]
+        torch.nn.utils.clip_grad_norm_(params, grad_clip)
+        optimizer.step()
         step += 1
         if max_steps and step >= max_steps:
             break
@@ -161,12 +240,14 @@ def evaluate(model_, pairs, device, ctc_weight=0.0, consistency_weight=0.0):
     model_.eval()
     stats = _Stats()
     for pair in pairs:
-        pair_loss(model_, pair, device, ctc_weight, consistency_weight, stats)
+        pair_terms(model_, pair, device, ctc_weight, consistency_weight, stats)
     return stats.means()
 
 
-def build_optimizer(model_, cfg):
-    params = [p for p in model_.parameters() if p.requires_grad]
+def build_optimizer(modules, cfg):
+    params = [
+        p for m in modules if m is not None for p in m.parameters() if p.requires_grad
+    ]
     return torch.optim.AdamW(
         params, lr=float(cfg["lr"]), weight_decay=float(cfg.get("weight_decay", 0.0))
     )
@@ -213,11 +294,22 @@ def main(argv=None):
 
     model_ = model.Awaaz(config=cfg).to(device)
 
+    vocabs = build_vocabs(train_pairs)
+    code_dims = {
+        "content": model_.content_head.out_features,
+        "speaker": model.SPEAKER_DIM,
+        "style": model.STYLE_DIM,
+        "room": model.ROOM_DIM,
+    }
+    factor_classes = {f: len(v) for f, v in vocabs.items() if len(v) > 1}
+    probes = losses.AdversarialProbes(code_dims, factor_classes).to(device)
+
     epochs = int(cfg.get("epochs", 1))
-    steps_per_epoch = len(train_pairs)
+    batch_pairs = max(1, int(cfg.get("batch_size", 1)))
+    steps_per_epoch = math.ceil(len(train_pairs) / batch_pairs)
     total_steps = epochs * steps_per_epoch
 
-    optimizer = build_optimizer(model_, cfg)
+    optimizer = build_optimizer([model_, probes], cfg)
     scheduler = build_scheduler(optimizer, cfg, total_steps)
 
     start_epoch, global_step, best_val = 0, 0, float("inf")
@@ -227,6 +319,8 @@ def main(argv=None):
             raise SystemExit(f"--resume given but {last_path} does not exist")
         state = load_checkpoint(last_path, map_location=device)
         model_.load_state_dict(state["model"])
+        if "probes" in state:
+            probes.load_state_dict(state["probes"])
         optimizer.load_state_dict(state["optimizer"])
         scheduler.load_state_dict(state["scheduler"])
         start_epoch = state["epoch"] + 1
@@ -234,22 +328,34 @@ def main(argv=None):
         best_val = state.get("best_val", best_val)
         print(f"resumed {last_path} at epoch {start_epoch}, step {global_step}")
 
-    print(f"device={device} pairs={len(train_pairs)} steps/epoch={steps_per_epoch}")
+    print(
+        f"device={device} pairs={len(train_pairs)} batch_pairs={batch_pairs} "
+        f"steps/epoch={steps_per_epoch} probes={len(probes.probes)}"
+    )
 
     for epoch in range(start_epoch, epochs):
         started = time.time()
         ctc_weight = float(cfg.get("ctc_weight", 0.0))
         consistency_weight = float(cfg.get("consistency_weight", 0.0))
+        adv_weight = float(cfg.get("adv_weight", 0.0))
+        cov_weight = float(cfg.get("cross_cov_weight", 0.0))
+        ramp_steps = int(cfg.get("ramp_steps", 0))
         train_mean, steps, global_step = run_epoch(
             model_,
+            probes,
             train_pairs,
             optimizer,
             device,
-            args.max_steps,
-            global_step,
-            float(cfg.get("grad_clip", 1.0)),
-            ctc_weight,
-            consistency_weight,
+            step=global_step,
+            max_steps=args.max_steps,
+            grad_clip=float(cfg.get("grad_clip", 1.0)),
+            ctc_weight=ctc_weight,
+            consistency_weight=consistency_weight,
+            adv_weight=adv_weight,
+            cov_weight=cov_weight,
+            ramp_steps=ramp_steps,
+            batch_size=batch_pairs,
+            vocabs=vocabs,
         )
         val_mean = (
             evaluate(model_, val_pairs, device, ctc_weight, consistency_weight)
@@ -265,18 +371,18 @@ def main(argv=None):
             "lr": round(scheduler.get_last_lr()[0], 8),
             "seconds": round(time.time() - started, 1),
         }
-        for name in ("l1", "ctc", "cons"):
+        for name in ("l1", "ctc", "cons", "adv", "cov"):
             record[f"train_{name}"] = (
                 round(train_mean[name], 6) if name in train_mean else None
             )
             record[f"val_{name}"] = round(val_mean[name], 6) if name in val_mean else None
-        val_l1 = val_mean.get("l1", float("nan"))
         with open(log_path, "a") as f:
             f.write(json.dumps(record) + "\n")
         print(json.dumps(record))
 
         state = {
             "model": model_.state_dict(),
+            "probes": probes.state_dict(),
             "optimizer": optimizer.state_dict(),
             "scheduler": scheduler.state_dict(),
             "epoch": epoch,
@@ -286,7 +392,8 @@ def main(argv=None):
             "run": args.run_name,
         }
         save_checkpoint(last_path, state)
-        if val_l1 < best_val:
+        val_l1 = val_mean.get("l1")
+        if val_l1 is not None and val_l1 < best_val:
             best_val = val_l1
             state["best_val"] = best_val
             save_checkpoint(best_path, state)
