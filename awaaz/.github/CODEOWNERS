@@ -1,0 +1,45 @@
+# Owners mirror OWNERS.md. First matching rule wins.
+# Owner A: Jhanvi, owner B: Divyanshi, owner C: Srishti.
+
+# C: app, audio, inference, setup docs, repo meta
+/app.py @srisbh
+/src/__init__.py @srisbh
+/src/audio.py @srisbh
+/src/infer.py @srisbh
+/configs/app.yaml @srisbh
+/requirements/app.txt @srisbh
+/tests/test_audio.py @srisbh
+/tests/test_ownership.py @srisbh
+/.github/ @srisbh
+/.gitignore @srisbh
+/CONTRIBUTING.md @srisbh
+/LICENSE @srisbh
+/OWNERS.md @srisbh
+/pyproject.toml @srisbh
+/README.md @srisbh
+/docs/readme_parts/C_setup.md @srisbh
+/docs/demo-video.md @srisbh
+
+# B: model, losses, training, checkpoints, architecture
+/src/model.py @itsdivyaXhiii11
+/src/losses.py @itsdivyaXhiii11
+/src/train.py @itsdivyaXhiii11
+/configs/train.yaml @itsdivyaXhiii11
+/requirements/train.txt @itsdivyaXhiii11
+/ckpt/ @itsdivyaXhiii11
+/tests/test_model.py @itsdivyaXhiii11
+/docs/ARCHITECTURE.md @itsdivyaXhiii11
+/docs/readme_parts/B_model.md @itsdivyaXhiii11
+
+# A: data, probes, evaluation, results
+/src/data.py @naurjhanvi
+/src/probes.py @naurjhanvi
+/src/eval.py @naurjhanvi
+/configs/data.yaml @naurjhanvi
+/requirements/eval.txt @naurjhanvi
+/data/ @naurjhanvi
+/results/ @naurjhanvi
+/tests/test_data.py @naurjhanvi
+/docs/readme_parts/A_data_results.md @naurjhanvi
+/docs/slides/A/ @naurjhanvi
+/docs/video/A/ @naurjhanvi
