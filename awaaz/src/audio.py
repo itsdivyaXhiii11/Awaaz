@@ -1,13 +1,14 @@
+# Owner: C
+"""Audio input/output and vocoder. Shared constants live here; other modules import them."""
+
 from pathlib import Path
 from typing import Tuple, Union
 import numpy as np
+import soundfile as sf
 import torch
 import torchaudio
 import matplotlib.pyplot as plt
 import yaml
-
-
-"""Audio input/output and vocoder. Shared constants live here; other modules import them."""
 
 SAMPLE_RATE = 16000
 MAX_SECONDS = 10
@@ -45,7 +46,8 @@ def load_wav(path: Union[str, Path, Tuple[int, np.ndarray]]) -> torch.Tensor:
         file_path = Path(path)
         if not file_path.exists():
             raise ValueError(f"Audio file not found: {file_path}")
-        wav, sr = torchaudio.load(str(file_path))
+        data, sr = sf.read(str(file_path), dtype="float32", always_2d=True)
+        wav = torch.from_numpy(data.T.copy())
 
     if wav.numel() == 0 or not torch.isfinite(wav).all():
         raise ValueError("Audio file is unreadable or contains invalid samples.")
