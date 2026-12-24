@@ -1,0 +1,9 @@
+﻿.venv/
+__pycache__/
+*.pyc
+pretrained_models/
+ckpt/*.pt
+ckpt/*.safetensors
+*.wav
+*.mp3
+.env

@@ -3,7 +3,9 @@ gradio
 torch
 torchaudio
 transformers
+# Note: speechbrain/tts-hifigan-libritts-16kHz downloads pretrained vocoder weights on the first vocode() call.
 speechbrain
 soundfile
+matplotlib
 numpy
 pyyaml
