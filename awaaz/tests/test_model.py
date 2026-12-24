@@ -1,5 +1,6 @@
 """Interface and shape checks for B's model. No pretrained weights are downloaded: a tiny
 randomly initialised WavLM with the real architecture stands in for wavlm-base-plus."""
+import numpy as np
 import pytest
 import torch
 from transformers import WavLMConfig, WavLMModel
@@ -343,3 +344,78 @@ def test_build_vocabs_and_clip_rows():
     assert row["content"].shape == (m.content_head.out_features,)
     for factor in ("speaker", "style", "room"):
         assert torch.equal(row[factor], code[factor])
+
+
+def _tone(freq, seconds=1.0, sr=16000):
+    t = np.arange(int(seconds * sr), dtype=np.float32) / sr
+    wav = 0.3 * np.sin(2 * np.pi * freq * t) * (1 + 0.5 * np.sin(2 * np.pi * 3 * t))
+    return wav.astype("float32")
+
+
+def test_run_epoch_with_real_mel():
+    torch.manual_seed(0)
+    m = _tiny()
+    kinds = ("speaker", "style", "room", "content")
+    same = {
+        "speaker": ["content", "style", "room"],
+        "style": ["content", "speaker", "room"],
+        "room": ["content", "speaker", "style"],
+        "content": ["speaker", "style", "room"],
+    }
+
+    def meta(sid, spk, sty, room):
+        return {"text": "awaaz", "sentence_id": sid, "speaker": spk, "style": sty, "room_id": room}
+
+    pairs = []
+    for i in range(2):
+        pairs.append(
+            (
+                _tone(220 + 110 * i),
+                _tone(330 + 110 * i),
+                {
+                    "kind": kinds[i],
+                    "same": same[kinds[i]],
+                    "a": meta(f"s{i}", f"p{i}", ("default", "sad")[i], f"r{i}"),
+                    "b": meta(f"s{1 - i}", f"p{1 - i}", ("sad", "default")[i], f"r{1 - i}"),
+                },
+            )
+        )
+
+    vocabs = train.build_vocabs(pairs)
+    code_dims = {
+        "content": m.content_head.out_features,
+        "speaker": model.SPEAKER_DIM,
+        "style": model.STYLE_DIM,
+        "room": model.ROOM_DIM,
+    }
+    probes = losses.AdversarialProbes(
+        code_dims, {f: len(v) for f, v in vocabs.items()}, hidden=16
+    )
+    optimizer = train.build_optimizer([m, probes], {"lr": 1e-3})
+    before = {name: p.detach().clone() for name, p in probes.named_parameters()}
+
+    stats, step = train.run_epoch(
+        m,
+        probes,
+        pairs,
+        optimizer,
+        "cpu",
+        ctc_weight=0.5,
+        consistency_weight=0.5,
+        adv_weight=0.05,
+        cov_weight=0.05,
+        ramp_steps=2,
+        batch_size=2,
+        vocabs=vocabs,
+    )
+
+    assert step == 1  # two pairs at batch_size 2 -> one optimizer step
+    assert {"l1", "ctc", "cons", "adv", "cov"} <= set(stats)
+    assert all(torch.isfinite(torch.tensor(v)) for v in stats.values())
+    assert any(not torch.equal(before[n], p.detach()) for n, p in probes.named_parameters())
+    assert m.content_head.weight.grad is not None
+    assert m.speaker_head[1].weight.grad is not None
+
+    metrics = train.evaluate(m, pairs, "cpu", 0.5, 0.5)
+    assert {"l1", "ctc", "cons"} <= set(metrics)
+    assert all(torch.isfinite(torch.tensor(v)) for v in metrics.values())

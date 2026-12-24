@@ -94,6 +94,16 @@ The content head is trained with CTC on the transcript from A's pair labels:
 turns frame logits back into ids, which `model.ids_to_text()` maps to a transcript.
 Training stops early with a clear message if A's prepared data or C's `mel()` is missing.
 
+Checkpoints (`ckpt/<run-name>/last.pt` and `best.pt`) hold `model` (heads and decoder),
+`probes`, `optimizer`, `scheduler`, `epoch`, `step`, `best_val`, `config` and `run`.
+The frozen WavLM encoder is not stored; it is rebuilt from `encoder` in the config.
+See [`ckpt/README.md`](../ckpt/README.md) for the run names and layout.
+
 ## Evaluation
 
-Add the metrics and probe design here.
+A's `src/probes.py` and `src/eval.py` read this module through the same interface the
+app uses: `model.encode(wav, return_logits=True)` for the four codes and content
+logits, `model.decode(codes)` for reconstructions, `model.greedy_decode(logits)` and
+`model.ids_to_text` for transcripts, and `model.swap_codes(a, b, factor)` followed by
+`decode` (and C's `vocode`) for swap tests. Metrics, leakage matrices and the results
+table live in [`docs/readme_parts/A_data_results.md`](readme_parts/A_data_results.md).
