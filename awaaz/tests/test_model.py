@@ -419,3 +419,35 @@ def test_run_epoch_with_real_mel():
     metrics = train.evaluate(m, pairs, "cpu", 0.5, 0.5)
     assert {"l1", "ctc", "cons"} <= set(metrics)
     assert all(torch.isfinite(torch.tensor(v)) for v in metrics.values())
+
+
+def test_checkpoint_weights_load_into_model(tmp_path, monkeypatch):
+    trained = _tiny()
+    path = tmp_path / "best.pt"
+    train.save_checkpoint(path, {"model": model.trainable_state(trained), "epoch": 2})
+
+    heads = model.trainable_state(trained)
+    assert heads and all(not key.startswith("encoder.") for key in heads)
+
+    loaded = _tiny()
+    with torch.no_grad():
+        loaded.content_head.weight.zero_()
+        loaded.room_head[1].weight.zero_()
+    out = model.load_weights(path, module=loaded)
+    assert out is loaded
+    assert torch.equal(loaded.content_head.weight, trained.content_head.weight)
+    assert torch.equal(loaded.room_head[1].weight, trained.room_head[1].weight)
+
+    # a raw state dict (no "model" wrapper) also loads
+    raw = tmp_path / "raw.pt"
+    torch.save(heads, raw)
+    other = _tiny()
+    model.load_weights(raw, other)
+    assert torch.equal(other.style_head[1].weight, trained.style_head[1].weight)
+
+    # the checkpoint path comes from AWAZ_CHECKPOINT first, then configs/app.yaml
+    monkeypatch.setenv("AWAZ_CHECKPOINT", str(path))
+    assert model._resolve_checkpoint() == str(path)
+    monkeypatch.delenv("AWAZ_CHECKPOINT")
+    resolved = model._resolve_checkpoint()
+    assert resolved is None or resolved.endswith("latest.pt")

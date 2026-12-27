@@ -94,10 +94,14 @@ The content head is trained with CTC on the transcript from A's pair labels:
 turns frame logits back into ids, which `model.ids_to_text()` maps to a transcript.
 Training stops early with a clear message if A's prepared data or C's `mel()` is missing.
 
-Checkpoints (`ckpt/<run-name>/last.pt` and `best.pt`) hold `model` (heads and decoder),
-`probes`, `optimizer`, `scheduler`, `epoch`, `step`, `best_val`, `config` and `run`.
-The frozen WavLM encoder is not stored; it is rebuilt from `encoder` in the config.
-See [`ckpt/README.md`](../ckpt/README.md) for the run names and layout.
+Checkpoints (`ckpt/<run-name>/last.pt` and `best.pt`) hold `model` (heads and decoder,
+written by `model.trainable_state()`), `probes`, `optimizer`, `scheduler`, `epoch`,
+`step`, `best_val`, `config` and `run`. The frozen WavLM encoder is not stored; it is
+rebuilt from `encoder` in the config. `model.load_weights(path)` loads a checkpoint
+into a model, and `model.get_model()` (used by `encode` and `decode`) picks the
+checkpoint from `AWAZ_CHECKPOINT` first, then `checkpoint` in `configs/app.yaml`
+(`ckpt/latest.pt`), leaving random heads when no file exists. See
+[`ckpt/README.md`](../ckpt/README.md) for the run names and layout.
 
 ## Evaluation
 

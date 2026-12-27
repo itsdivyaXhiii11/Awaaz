@@ -318,7 +318,7 @@ def main(argv=None):
         if not last_path.exists():
             raise SystemExit(f"--resume given but {last_path} does not exist")
         state = load_checkpoint(last_path, map_location=device)
-        model_.load_state_dict(state["model"])
+        model_.load_state_dict(state["model"], strict=False)
         if "probes" in state:
             probes.load_state_dict(state["probes"])
         optimizer.load_state_dict(state["optimizer"])
@@ -381,7 +381,7 @@ def main(argv=None):
         print(json.dumps(record))
 
         state = {
-            "model": model_.state_dict(),
+            "model": model.trainable_state(model_),
             "probes": probes.state_dict(),
             "optimizer": optimizer.state_dict(),
             "scheduler": scheduler.state_dict(),
