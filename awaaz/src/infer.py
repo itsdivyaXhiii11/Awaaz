@@ -1,9 +1,8 @@
-import numpy as np
+"""Functions the app calls. Combines audio.py with B's encode and decode."""
+# Owner: C
 import torch
 
-# Owner: C
-"""Functions the app calls. Combines audio.py with B's encode and decode."""
-from src.audio import SAMPLE_RATE, load_wav, mel, vocode, mel_to_figure  # noqa: F401
+from src.audio import SAMPLE_RATE, load_wav, mel, mel_to_figure, vocode  # noqa: F401
 
 try:
     from src.model import decode, encode  # noqa: F401

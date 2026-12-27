@@ -57,6 +57,11 @@ python -m src.train --config configs/train.yaml --run-name final
 python -m src.train --config configs/train.yaml --run-name final --resume
 ```
 
+Checkpoints store only the trained heads and decoder, not WavLM. `model.load_weights(path)`
+loads them into a model, and `model.encode` / `decode` (used by the app and eval) load
+automatically from `AWAZ_CHECKPOINT` or `checkpoint:` in `configs/app.yaml`
+(`ckpt/latest.pt`).
+
 For a quick smoke test: `--epochs 1 --max-steps 5 --device cpu`. `--epochs` and
 `--max-steps` override the config, and `--device` selects `cuda`, `mps` or `cpu`.
 Training exits with a clear message if A's prepared data (`data/processed/`) is
@@ -67,9 +72,9 @@ layout and the run names are in [`ckpt/README.md`](../../ckpt/README.md).
 
 `tests/test_model.py` covers the code shapes, tokenizer, greedy decoder, CTC, pair
 consistency, code swaps, the gradient reversal sign, the weight ramp, adversarial
-probes, cross-covariance, and one full `run_epoch` optimizer step on two synthetic
-pairs using the real `audio.mel`, a tiny randomly initialised WavLM and batches of two
-pairs.
+probes, cross-covariance, checkpoint saving/loading, and one full `run_epoch` optimizer
+step on two synthetic pairs using the real `audio.mel`, a tiny randomly initialised
+WavLM and batches of two pairs.
 
 No real training run has happened yet: A's SynSpeech archive (~11.5 GB of audio) is
 not available locally and no GPU has been used for training. Real metrics will be

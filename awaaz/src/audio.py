@@ -3,11 +3,12 @@
 
 from pathlib import Path
 from typing import Tuple, Union
+
+import matplotlib.pyplot as plt
 import numpy as np
 import soundfile as sf
 import torch
 import torchaudio
-import matplotlib.pyplot as plt
 import yaml
 
 SAMPLE_RATE = 16000
@@ -97,7 +98,9 @@ def mel(wav: torch.Tensor) -> torch.Tensor:
 def _get_vocoder(device: str = "cpu"):
     cfg = _load_cfg()
     source = cfg.get("vocoder", "speechbrain/tts-hifigan-libritts-16kHz")
-    savedir = str(Path(__file__).resolve().parent.parent / "pretrained_models" / "hifigan_libritts_16k")
+    savedir = str(
+        Path(__file__).resolve().parent.parent / "pretrained_models" / "hifigan_libritts_16k"
+    )
     key = (source, savedir, device)
     if key not in _VOCODER_CACHE:
         from speechbrain.inference.vocoders import HIFIGAN
