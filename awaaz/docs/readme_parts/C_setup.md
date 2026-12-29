@@ -28,8 +28,9 @@ call (into `pretrained_models/`).
 python -m src.data --config configs/data.yaml --mode prepare
 python -m src.data --config configs/data.yaml --mode verify
 
-python -m src.train --config configs/train.yaml --run-name final
-# or: python -m src.train --config configs/train.yaml --run-name final --resume
+python -m src.train --config configs/train.yaml --run-name final --device cuda
+# after a Colab disconnect, continue from last.pt:
+python -m src.train --config configs/train.yaml --run-name final --resume
 
 python -m src.eval --config configs/data.yaml --mode eval --prefix final
 ```
@@ -37,6 +38,12 @@ python -m src.eval --config configs/data.yaml --mode eval --prefix final
 Checkpoints go to `ckpt/<run-name>/{last.pt,best.pt,log.jsonl}` (see
 [`ckpt/README.md`](../../ckpt/README.md)); model and loss details are in
 [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).
+
+Training needs a GPU runtime (on Colab: Runtime -> Change runtime type -> T4 GPU,
+then check `torch.cuda.is_available()`). `max_pairs_per_kind` in
+`configs/train.yaml` caps how many pairs are held in RAM; the default 1,000 train
+pairs per kind (4,000 pairs, ~4-5 GB) fits a free Colab GPU. For long Colab runs,
+point `ckpt_dir` at Google Drive and use `--resume` after a disconnect.
 
 ## 3. Plug in a trained checkpoint
 
