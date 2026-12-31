@@ -3,13 +3,16 @@
 
 # C: app, audio, inference, setup docs, repo meta
 /app.py @srisbh
+/web_app.py @srisbh
 /ui/ @srisbh
+/examples/ @srisbh
 /src/__init__.py @srisbh
 /src/audio.py @srisbh
 /src/infer.py @srisbh
 /configs/app.yaml @srisbh
 /requirements/app.txt @srisbh
 /tests/test_audio.py @srisbh
+/tests/test_infer.py @srisbh
 /tests/test_ownership.py @srisbh
 /.github/ @srisbh
 /.gitignore @srisbh
@@ -20,6 +23,9 @@
 /README.md @srisbh
 /docs/readme_parts/C_setup.md @srisbh
 /docs/demo-video.md @srisbh
+/docs/presentation.pptx @srisbh
+/docs/slides/C/ @srisbh
+/docs/video/C/ @srisbh
 
 # B: model, losses, training, checkpoints, architecture
 /src/model.py @itsdivyaXhiii11

@@ -5,8 +5,15 @@ from pathlib import Path
 import gradio as gr
 import yaml
 
-from src import infer  # noqa: F401
-from src.infer import analyse, change_room, swap_clips
+from src.infer import (
+    analyse,
+    change_room,
+    list_result_runs,
+    results_view,
+    room_preset_details,
+    room_presets,
+    swap_clips,
+)
 
 
 def _load_presets():
@@ -21,7 +28,9 @@ def _load_presets():
 def _on_analyse(audio):
     try:
         info, fig = analyse(audio)
-        return info["transcript"], info["gender"], info["style"], info["rt60_sec"], fig, ""
+        ckpt = info.get("checkpoint") or {}
+        status = info.get("warning") or f"Checkpoint: {ckpt.get('path')}"
+        return info["transcript"], info["gender"], info["style"], info["rt60_sec"], fig, status
     except Exception as exc:
         return "", "", "", None, None, f"Error: {exc}"
 
@@ -29,20 +38,39 @@ def _on_analyse(audio):
 def _on_swap(clip_a, clip_b, factor, alpha):
     try:
         out_audio, fig_before, fig_after = swap_clips(clip_a, clip_b, factor, alpha)
-        return out_audio, fig_before, fig_after, ""
+        status = f"Swapped {factor} from clip B (alpha={float(alpha):.2f})."
+        return out_audio, fig_before, fig_after, status
     except Exception as exc:
         return None, None, None, f"Error: {exc}"
 
 
 def _on_room(clip, preset):
     try:
-        return change_room(clip, preset), ""
+        out = change_room(clip, preset)
+        details = room_preset_details(preset)
+        status = (
+            f"Applied {details['key']} (room {details['room_id']}, RT60 {details['rt60']} s)."
+        )
+        return out, status
     except Exception as exc:
         return None, f"Error: {exc}"
 
 
+def _on_results(run):
+    runs, rows, summary = results_view(run)
+    chosen = run if run in runs else (runs[-1] if runs else None)
+    return gr.update(choices=runs, value=chosen), rows, summary
+
+
+def _results_headers():
+    return ["Code \\ Probe", "Content", "Speaker", "Style", "Room"]
+
+
 def main():
-    presets = _load_presets()
+    presets = _load_presets() or room_presets()
+    runs = list_result_runs()
+    default_run = "final" if "final" in runs else (runs[-1] if runs else None)
+    _, initial_rows, initial_summary = results_view(default_run)
     with gr.Blocks(title="Awaaz") as demo:
         gr.Markdown("# Awaaz\nSwap **speaker, style, or room** (16 kHz, mono, up to 10 s).")
 
@@ -97,15 +125,26 @@ def main():
             btn_r.click(_on_room, inputs=[room_clip, preset], outputs=[room_out, status_r])
 
         with gr.Tab("Results"):
-            gr.Dataframe(
-                headers=["Code \\ Probe", "Content", "Speaker", "Style", "Room"],
-                value=[["Placeholder", "-", "-", "-", "-"]],
+            with gr.Row():
+                run_dd = gr.Dropdown(
+                    choices=runs, value=default_run, label="Evaluated run"
+                )
+                btn_res = gr.Button("Load results")
+            matrix = gr.Dataframe(
+                headers=_results_headers(),
+                value=initial_rows,
                 interactive=False,
             )
-            gr.Textbox(
-                label="Known Limits",
-                value="Timing carries style; dummy fallback until final weights are plugged in.",
+            summary = gr.Textbox(
+                label="Summary and known limits",
+                value=initial_summary,
+                lines=10,
                 interactive=False,
+            )
+            btn_res.click(
+                _on_results,
+                inputs=[run_dd],
+                outputs=[run_dd, matrix, summary],
             )
 
     demo.launch()

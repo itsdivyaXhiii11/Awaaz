@@ -6,7 +6,7 @@ Awaaz takes a 16 kHz speech clip and separates it into four independent codes �
 
 Built for **SIC AI Hackathon 4, Problem 3 (Speech Disentanglement)**.
 
-> **Project status:** all core modules are implemented and covered by synthetic interface tests. Datasets, training checkpoints and real evaluation numbers are not included in the repository yet — see [Results](#results).
+> **Project status:** all core modules are implemented and covered by synthetic interface tests. The app and web UI call B's real `encode`/`decode` and A's room presets, but trained checkpoints, datasets, real evaluation numbers and the demo video are not in the repository yet — see [Results](#results).
 
 ## Demo
 
@@ -14,12 +14,23 @@ The Gradio app (`app.py`) has four tabs:
 
 | Tab | What it does |
 |---|---|
-| Analyse | Shows transcript, gender, style, estimated RT60 and spectrogram of a clip |
-| Swap Lab | Takes the speaker, style or room from clip B and puts it into clip A |
-| Room Changer | Re-records a clip in a small room, classroom or hall preset |
-| Results | Shows the leakage matrix and the baseline comparison |
+| Analyse | Transcript decoded from the content head (greedy CTC) plus acoustic estimates of voice, style and RT60 and the spectrogram |
+| Swap Lab | Takes speaker, style, room or content from clip B and puts it into clip A; `alpha` linearly blends continuous codes (content switches at `alpha >= 0.5`) |
+| Room Changer | Re-records a clip with the held-out RIR for the `small room`, `classroom` or `hall` preset from `data/processed/room_presets.json` |
+| Results | Reads `results/<run>_report.json` (leakage matrix, EER, audio quality) and `results/comparison_summary.md`; shows a message until evaluation artifacts exist |
 
-Until a trained checkpoint is plugged in, the app still launches and the Analyse tab returns placeholder transcript/gender/style/RT60 values, and the Room Changer uses a simple mel scaling fallback.
+Without a trained checkpoint the app still starts with randomly initialised heads and shows a warning in Analyse. Room Changer needs the prepared data (the preset JSON and RIR wavs under `data/`). Gender, style and RT60 in Analyse are acoustic estimates (pitch, voicing, envelope decay) until trained probe classifiers are exported; the transcript and the swap/room audio come from the real model and RIR paths.
+
+### Web UI
+
+The nine static pages in `ui/` are served by a zero-dependency Python backend with a JSON API:
+
+```bash
+python web_app.py            # http://127.0.0.1:7861/
+python web_app.py --port 8000
+```
+
+`ui/awaaz-api.js` progressively wires Analyse, Swap Lab, Room Changer and Results to `/api/analyse`, `/api/swap`, `/api/room` and `/api/results`. See [examples/README.md](examples/README.md) for command-line and curl/Python API recipes.
 
 ## How it works
 
@@ -138,6 +149,9 @@ The tests cover code shapes, tokenizer, CTC, pair consistency, code swaps, gradi
 
 ```
 app.py            Gradio app (Analyse, Swap Lab, Room Changer, Results)
+web_app.py        stdlib HTTP server for the web UI and JSON API
+ui/               nine static web UI pages plus awaaz-api.js live wiring
+examples/         command-line and API usage recipes
 src/              data, model, losses, training, evaluation, probes, audio and inference modules
 configs/          settings for data, training and the app
 requirements/     packages for the app, training and evaluation
@@ -169,6 +183,7 @@ Metrics, probe matrices, heatmaps, baseline comparisons and the demo video link 
 - RIR-Mega rooms are simulated rather than recorded.
 - The WavLM encoder is frozen to fit the compute budget; fine-tuning is left as future work.
 - The room code is a 64-dim vector evaluated through RT60, a coarse summary of room acoustics.
+- Analyse's gender/style/RT60 values are acoustic estimates (autocorrelation F0, voicing/F0 variation, envelope decay), not trained classifiers; the evaluation probes measure how separable the codes are.
 
 ## Team
 
