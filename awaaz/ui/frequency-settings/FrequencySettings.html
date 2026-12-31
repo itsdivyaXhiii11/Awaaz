@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWAAZ — AI Audio Studio | Appearance &amp; Frequency Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d7296b6690ba045c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#55A9FF',
+        'cyan-accent': '#56D9E9',
+        'pink-accent': '#F17ACB',
+        'mint-accent': '#34D399',
+        'peach-accent': '#FDBA74',
+        'factor-content': '#7C4DFF',
+        'factor-speaker': '#EC4899',
+        'factor-style': '#F59E0B',
+        'factor-room': '#10B981',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'light-primary': '#6039E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDE7FF',
+        'light-on-primary-container': '#31009A',
+        'light-secondary': '#7B5CE6',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F7F5FF',
+        'light-on-surface': '#1A1635',
+        'light-surface-container-low': '#F1EDFD',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAE3FD',
+        'light-on-surface-variant': '#524D70',
+        'light-outline': '#E2DCF5',
+        'light-outline-variant': '#CFC6EB',
+        'dark-primary': '#A779FF',
+        'dark-on-primary': '#1A0A3D',
+        'dark-primary-container': '#2C225A',
+        'dark-on-primary-container': '#E6DEFF',
+        'dark-secondary': '#55A9FF',
+        'dark-on-secondary': '#091834',
+        'dark-surface': '#09091D',
+        'dark-on-surface': '#F5F2FF',
+        'dark-surface-container-low': '#111129',
+        'dark-surface-container': '#191833',
+        'dark-surface-container-high': '#211E42',
+        'dark-on-surface-variant': '#AAA6C5',
+        'dark-outline': '#2E2A55',
+        'dark-outline-variant': '#3D386E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .awaaz-glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    #app-sidebar { transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .sidebar-tooltip { display: none; }
+    [data-theme-btn] { position: relative; }
+    @media (min-width: 1024px) {
+      html.awaaz-sidebar-collapsed #app-sidebar { width: 5rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-brand-row { justify-content: center; padding-left: 0; padding-right: 0; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-label,
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-arrow { display: none; }
+      html.awaaz-sidebar-collapsed #app-sidebar nav a,
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-freq-link { position: relative; justify-content: center; padding-left: 0.75rem; padding-right: 0.75rem; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-theme-group { grid-template-columns: 1fr; border-radius: 1rem; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-tooltip {
+        display: block;
+        position: absolute;
+        left: calc(100% + 0.75rem);
+        top: 50%;
+        transform: translateY(-50%) translateX(-4px);
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 60;
+        transition: opacity 150ms ease, transform 150ms ease;
+      }
+      html.awaaz-sidebar-collapsed #app-sidebar a:hover .sidebar-tooltip,
+      html.awaaz-sidebar-collapsed #app-sidebar a:focus-visible .sidebar-tooltip,
+      html.awaaz-sidebar-collapsed #app-sidebar button:hover .sidebar-tooltip,
+      html.awaaz-sidebar-collapsed #app-sidebar button:focus-visible .sidebar-tooltip {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-dark-surface/50 lg:hidden hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 w-64 min-h-[1024px] shrink-0 flex flex-col justify-between p-gutter-md bg-light-surface-container/90 dark:bg-dark-surface-container-low/95 awaaz-glass border-r border-light-outline dark:border-dark-outline transition-transform duration-surface-enter ease-surface-enter -translate-x-full lg:translate-x-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="sidebar-brand-row flex items-center justify-between px-gutter-sm pt-gutter-xs">
+          <a href="../home/Home.html" class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-full bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center border border-light-outline dark:border-dark-outline">
+              <span class="material-symbols-outlined text-light-primary dark:text-dark-primary text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">graphic_eq</span>
+            </div>
+            <span data-design-text-token="headline-md" class="sidebar-label font-headline text-headline-md tracking-tight text-light-on-surface dark:text-dark-on-surface">AWAAZ</span>
+          </a>
+          <button type="button" class="lg:hidden p-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant" onclick="toggleSidebar(false)" aria-label="Close navigation">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Studio navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../home/Home.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">home</span><span data-design-text-token="label-lg" class="sidebar-label">Home</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Home</span>
+          </a>
+          <a href="../analyse/Analyse.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">equalizer</span><span data-design-text-token="label-lg" class="sidebar-label">Analyse</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Analyse</span>
+          </a>
+          <a href="../swap-lab/SwapLab.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">swap_horiz</span><span data-design-text-token="label-lg" class="sidebar-label">Swap Lab</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Swap Lab</span>
+          </a>
+          <a href="../room-changer/RoomChanger.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">deployed_code</span><span data-design-text-token="label-lg" class="sidebar-label">Room Changer</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Room Changer</span>
+          </a>
+          <a href="../results/Results.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">bar_chart</span><span data-design-text-token="label-lg" class="sidebar-label">Results</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Results</span>
+          </a>
+          <a href="../listening-room/ListeningRoom.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">headphones</span><span data-design-text-token="label-lg" class="sidebar-label">Listening Room</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Listening Room</span>
+          </a>
+          <a href="../how-it-works/HowItWorks.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">hub</span><span data-design-text-token="label-lg" class="sidebar-label">How It Works</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">How It Works</span>
+          </a>
+          <a href="../help-centre/HelpCentre.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">help_outline</span><span data-design-text-token="label-lg" class="sidebar-label">Help Centre</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Help Centre</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline dark:border-dark-outline">
+        <a href="../frequency-settings/FrequencySettings.html" aria-current="page" class="sidebar-freq-link flex items-center justify-between gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary shadow-sm">
+          <span class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-body-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">palette</span><span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Customise Frequency</span></span>
+          <span class="sidebar-arrow material-symbols-outlined text-body-md">arrow_forward</span>
+          <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Customise Frequency</span>
+        </a>
+        <div role="group" aria-label="Theme mode" class="sidebar-theme-group grid grid-cols-3 p-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline gap-gutter-xs">
+          <button type="button" data-theme-btn="light" onclick="setThemeMode(&#39;light&#39;)" class="flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-body-sm shrink-0">light_mode</span><span class="sidebar-label">Light</span><span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Light Theme</span></button>
+          <button type="button" data-theme-btn="dark" onclick="setThemeMode(&#39;dark&#39;)" class="flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-body-sm shrink-0">dark_mode</span><span class="sidebar-label">Dark</span><span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Dark Theme</span></button>
+          <button type="button" data-theme-btn="system" onclick="setThemeMode(&#39;system&#39;)" class="flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-body-sm shrink-0">contrast</span><span class="sidebar-label">System</span><span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">System Theme</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0 relative z-10">
+      <header class="sticky top-0 z-30 flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md bg-light-surface/80 dark:bg-dark-surface/80 awaaz-glass border-b border-light-outline dark:border-dark-outline">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="sidebar-toggle-btn" type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change" onclick="handleSidebarToggle()" aria-label="Collapse sidebar" aria-expanded="true">
+            <span id="sidebar-toggle-icon" class="material-symbols-outlined text-title-md">menu_open</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Settings</span>
+            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">/</span>
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Appearance &amp; Frequency</h1>
+          </div>
+        </div>
+        <button type="button" onclick="toggleQuickTheme()" aria-label="Toggle light or dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline">
+          <span id="quick-theme-icon" class="material-symbols-outlined text-title-md">dark_mode</span>
+        </button>
+      </header>
+
+      <main class="flex-1 p-gutter-lg lg:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-dark-on-surface">Appearance &amp; Frequency Settings</h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Customise your studio theme and frequency ribbon palette independently.</p>
+          </div>
+          <div id="save-toast" class="hidden px-gutter-md py-gutter-xs rounded-full bg-factor-room/15 text-factor-room font-label text-label-md">Preferences saved</div>
+        </div>
+
+        <!-- SECTION E: LIVE PREVIEW (TOP FULL-WIDTH) -->
+        <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md">Live Frequency Preview</h3>
+            <span id="live-preset-badge" data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Rainbow Frequency</span>
+          </div>
+          <div class="p-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline overflow-hidden">
+            <canvas id="live-preview-canvas" width="900" height="150" class="w-full h-36 block"></canvas>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- LEFT COLUMN: THEME MODE + PRESETS + CUSTOM PICKER (7 cols) -->
+          <div class="xl:col-span-7 flex flex-col gap-gutter-lg">
+
+            <!-- SECTION A: THEME MODE -->
+            <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col gap-gutter-md">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md">Theme Mode</h3>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <button type="button" data-theme-card="light" onclick="setThemeMode(&#39;light&#39;)" class="p-gutter-md rounded-lg border border-light-outline dark:border-dark-outline flex items-center justify-center gap-gutter-xs font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md">light_mode</span><span>Light</span>
+                </button>
+                <button type="button" data-theme-card="dark" onclick="setThemeMode(&#39;dark&#39;)" class="p-gutter-md rounded-lg border border-light-outline dark:border-dark-outline flex items-center justify-center gap-gutter-xs font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md">dark_mode</span><span>Dark</span>
+                </button>
+                <button type="button" data-theme-card="system" onclick="setThemeMode(&#39;system&#39;)" class="p-gutter-md rounded-lg border border-light-outline dark:border-dark-outline flex items-center justify-center gap-gutter-xs font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md">contrast</span><span>System</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- SECTION B: FREQUENCY COLOUR PRESETS -->
+            <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col gap-gutter-md">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md">Frequency Colour Presets</h3>
+              <div id="presets-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm"></div>
+            </section>
+
+            <!-- SECTION C: CUSTOM COLOUR PICKER & GRADIENT STOPS -->
+            <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md">Custom Gradient Stops</h3>
+                <button type="button" onclick="addGradientStop()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-sm">add</span><span>Add Stop</span>
+                </button>
+              </div>
+              <div id="stops-list" class="flex flex-wrap gap-gutter-sm"></div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: APPEARANCE SLIDERS + ACTIONS (5 cols) -->
+          <div class="xl:col-span-5 flex flex-col gap-gutter-lg">
+            <!-- SECTION D: FREQUENCY APPEARANCE -->
+            <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col gap-gutter-md">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md">Frequency Appearance</h3>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-label text-label-md"><span>Waveform Intensity</span><span id="val-intensity" class="font-mono text-mono-sm tabular-nums">80%</span></div>
+                <input id="sl-intensity" type="range" min="20" max="100" value="80" oninput="updateAppearance(&#39;intensity&#39;, this.value)" class="w-full accent-light-primary dark:accent-dark-primary h-2 rounded-full">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-label text-label-md"><span>Glow Intensity</span><span id="val-glow" class="font-mono text-mono-sm tabular-nums">65%</span></div>
+                <input id="sl-glow" type="range" min="0" max="100" value="65" oninput="updateAppearance(&#39;glow&#39;, this.value)" class="w-full accent-light-primary dark:accent-dark-primary h-2 rounded-full">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-label text-label-md"><span>Wave Thickness</span><span id="val-thickness" class="font-mono text-mono-sm tabular-nums">3px</span></div>
+                <input id="sl-thickness" type="range" min="1" max="6" value="3" oninput="updateAppearance(&#39;thickness&#39;, this.value)" class="w-full accent-light-primary dark:accent-dark-primary h-2 rounded-full">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-label text-label-md"><span>Animation Speed</span><span id="val-speed" class="font-mono text-mono-sm tabular-nums">50%</span></div>
+                <input id="sl-speed" type="range" min="10" max="100" value="50" oninput="updateAppearance(&#39;speed&#39;, this.value)" class="w-full accent-light-primary dark:accent-dark-primary h-2 rounded-full">
+              </label>
+
+              <label class="flex items-center justify-between pt-gutter-xs cursor-pointer">
+                <span class="font-label text-label-md">Animate Frequency Ribbon</span>
+                <input id="chk-animated" type="checkbox" checked onchange="updateAppearance(&#39;animated&#39;, this.checked)" class="rounded text-light-primary dark:text-dark-primary focus:ring-light-primary">
+              </label>
+            </section>
+
+            <!-- SECTION F: ACTIONS + FACTOR NOTE -->
+            <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap gap-gutter-sm">
+                <button type="button" onclick="savePreferences()" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg shadow-sm hover:opacity-90">
+                  <span class="material-symbols-outlined text-title-md">save</span>
+                  <span>Save Preferences</span>
+                </button>
+                <button type="button" onclick="resetDefaults()" class="px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline font-label text-label-md">
+                  Reset Defaults
+                </button>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Note: Decorative frequency palettes update studio ribbons and waveforms while preserving the four semantic factor colours (Content, Speaker, Style, Room).
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      rainbow: { name: 'Rainbow Frequency', stops: ['#7C4DFF', '#55A9FF', '#56D9E9', '#34D399', '#FDBA74', '#F17ACB'] },
+      emerald: { name: 'Emerald Flow', stops: ['#059669', '#10B981', '#34D399', '#56D9E9'] },
+      cosmic: { name: 'Cosmic Violet', stops: ['#6039E8', '#A779FF', '#F17ACB', '#55A9FF'] },
+      ocean: { name: 'Ocean Blue', stops: ['#2563EB', '#55A9FF', '#56D9E9', '#A5F3FC'] },
+      sunset: { name: 'Sunset Glow', stops: ['#F17ACB', '#FB7185', '#FDBA74', '#F59E0B'] },
+      mono: { name: 'Monochrome', stops: ['#6039E8', '#8E88A8', '#CFC6EB'] },
+      custom: { name: 'Custom', stops: ['#7C4DFF', '#56D9E9', '#F17ACB'] }
+    };
+    const DEFAULTS = { theme: 'light', preset: 'rainbow', stops: [...PRESETS.rainbow.stops], intensity: 80, glow: 65, thickness: 3, speed: 50, animated: true };
+
+    function loadPrefs() {
+      try { const raw = localStorage.getItem('awaaz_prefs_v1'); return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : { ...DEFAULTS, stops: [...DEFAULTS.stops] }; }
+      catch (e) { return { ...DEFAULTS, stops: [...DEFAULTS.stops] }; }
+    }
+    let prefs = loadPrefs();
+
+    function applyTheme(mode) {
+      let isDark = mode === 'dark';
+      if (mode === 'system') isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-theme-btn') === mode;
+        btn.className = active
+          ? 'flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary shadow-sm'
+          : 'flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+      });
+      document.querySelectorAll('[data-theme-card]').forEach(btn => {
+        const active = btn.getAttribute('data-theme-card') === mode;
+        btn.className = active
+          ? 'p-gutter-md rounded-lg border-2 border-light-primary dark:border-dark-primary bg-light-primary-container/50 dark:bg-dark-primary-container/50 flex items-center justify-center gap-gutter-xs font-label text-label-md'
+          : 'p-gutter-md rounded-lg border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-high flex items-center justify-center gap-gutter-xs font-label text-label-md';
+      });
+      const icon = document.getElementById('quick-theme-icon');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    function setThemeMode(mode) { prefs.theme = mode; applyTheme(mode); savePrefsSilent(); }
+    function toggleQuickTheme() { setThemeMode(document.documentElement.classList.contains('dark') ? 'light' : 'dark'); }
+    function toggleSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+    function applySidebarCollapsed(collapsed) {
+      document.documentElement.classList.toggle('awaaz-sidebar-collapsed', !!collapsed);
+      const btn = document.getElementById('sidebar-toggle-btn');
+      const icon = document.getElementById('sidebar-toggle-icon');
+      if (icon) icon.textContent = collapsed ? 'menu' : 'menu_open';
+      if (btn) {
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      }
+    }
+    function handleSidebarToggle() {
+      if (window.innerWidth >= 1024) {
+        prefs.sidebarCollapsed = !prefs.sidebarCollapsed;
+        savePrefsSilent();
+        applySidebarCollapsed(prefs.sidebarCollapsed);
+      } else {
+        const sb = document.getElementById('app-sidebar');
+        toggleSidebar(sb.classList.contains('-translate-x-full'));
+      }
+    }
+    document.querySelectorAll('#app-sidebar a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleSidebar(false);
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && window.innerWidth < 1024) toggleSidebar(false);
+    });
+    applySidebarCollapsed(!!prefs.sidebarCollapsed);
+
+    function savePrefsSilent() { try { localStorage.setItem('awaaz_prefs_v1', JSON.stringify(prefs)); } catch (e) {} }
+    function savePreferences() {
+      savePrefsSilent();
+      const t = document.getElementById('save-toast');
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2000);
+    }
+    function resetDefaults() {
+      prefs = { ...DEFAULTS, stops: [...DEFAULTS.stops] };
+      savePrefsSilent();
+      syncControls();
+      applyTheme(prefs.theme);
+      renderPresets();
+      renderStops();
+    }
+
+    function selectPreset(key) {
+      prefs.preset = key;
+      if (key !== 'custom') prefs.stops = [...PRESETS[key].stops];
+      document.getElementById('live-preset-badge').textContent = PRESETS[key].name;
+      renderPresets();
+      renderStops();
+      savePrefsSilent();
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById('presets-grid');
+      grid.innerHTML = '';
+      Object.entries(PRESETS).forEach(([key, val]) => {
+        const active = prefs.preset === key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectPreset(key);
+        btn.className = active
+          ? 'p-gutter-sm rounded-lg border-2 border-light-primary dark:border-dark-primary bg-light-primary-container/30 dark:bg-dark-primary-container/30 flex flex-col gap-gutter-xs text-left'
+          : 'p-gutter-sm rounded-lg border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-high flex flex-col gap-gutter-xs text-left hover:border-light-primary';
+        const bar = document.createElement('div');
+        bar.className = 'w-full h-4 rounded-full';
+        bar.style.background = 'linear-gradient(90deg, ' + val.stops.join(', ') + ')';
+        const lbl = document.createElement('span');
+        lbl.className = 'font-label text-label-sm';
+        lbl.textContent = val.name;
+        btn.appendChild(bar);
+        btn.appendChild(lbl);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderStops() {
+      const list = document.getElementById('stops-list');
+      list.innerHTML = '';
+      prefs.stops.forEach((hex, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline';
+        const picker = document.createElement('input');
+        picker.type = 'color';
+        picker.value = hex;
+        picker.className = 'w-7 h-7 rounded-full border-0 bg-transparent cursor-pointer p-0';
+        picker.oninput = (e) => { prefs.preset = 'custom'; prefs.stops[idx] = e.target.value; hexInput.value = e.target.value; renderPresets(); savePrefsSilent(); };
+        const hexInput = document.createElement('input');
+        hexInput.type = 'text';
+        hexInput.value = hex;
+        hexInput.className = 'w-20 bg-transparent border-0 p-0 font-mono text-mono-sm focus:ring-0';
+        hexInput.onchange = (e) => { if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) { prefs.preset = 'custom'; prefs.stops[idx] = e.target.value; picker.value = e.target.value; renderPresets(); savePrefsSilent(); } };
+        wrap.appendChild(picker);
+        wrap.appendChild(hexInput);
+        if (prefs.stops.length > 2) {
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'w-5 h-5 rounded-full flex items-center justify-center text-light-on-surface-variant hover:text-error';
+          rm.innerHTML = '<span class="material-symbols-outlined text-body-sm">close</span>';
+          rm.onclick = () => { prefs.preset = 'custom'; prefs.stops.splice(idx, 1); renderStops(); renderPresets(); savePrefsSilent(); };
+          wrap.appendChild(rm);
+        }
+        list.appendChild(wrap);
+      });
+    }
+
+    function addGradientStop() {
+      prefs.preset = 'custom';
+      prefs.stops.push('#56D9E9');
+      renderStops();
+      renderPresets();
+      savePrefsSilent();
+    }
+
+    function updateAppearance(key, val) {
+      prefs[key] = key === 'animated' ? val : Number(val);
+      if (key === 'intensity') document.getElementById('val-intensity').textContent = val + '%';
+      if (key === 'glow') document.getElementById('val-glow').textContent = val + '%';
+      if (key === 'thickness') document.getElementById('val-thickness').textContent = val + 'px';
+      if (key === 'speed') document.getElementById('val-speed').textContent = val + '%';
+      savePrefsSilent();
+    }
+
+    function syncControls() {
+      document.getElementById('sl-intensity').value = prefs.intensity;
+      document.getElementById('val-intensity').textContent = prefs.intensity + '%';
+      document.getElementById('sl-glow').value = prefs.glow;
+      document.getElementById('val-glow').textContent = prefs.glow + '%';
+      document.getElementById('sl-thickness').value = prefs.thickness;
+      document.getElementById('val-thickness').textContent = prefs.thickness + 'px';
+      document.getElementById('sl-speed').value = prefs.speed;
+      document.getElementById('val-speed').textContent = prefs.speed + '%';
+      document.getElementById('chk-animated').checked = prefs.animated;
+      document.getElementById('live-preset-badge').textContent = PRESETS[prefs.preset] ? PRESETS[prefs.preset].name : 'Custom';
+    }
+
+    let phase = 0;
+    function renderLiveWave() {
+      const c = document.getElementById('live-preview-canvas');
+      if (c) {
+        const ctx = c.getContext('2d');
+        const w = c.width, h = c.height;
+        ctx.clearRect(0, 0, w, h);
+        const stops = prefs.stops.length >= 2 ? prefs.stops : PRESETS.rainbow.stops;
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        stops.forEach((col, i) => grad.addColorStop(i / (stops.length - 1), col));
+
+        const amp = (prefs.intensity / 100) * 44;
+        ctx.save();
+        ctx.shadowBlur = (prefs.glow / 100) * 24;
+        ctx.shadowColor = stops[Math.floor(stops.length / 2)];
+        for (let l = 0; l < 6; l++) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const t = x / w;
+            const y = h / 2 + Math.sin(t * 8 + phase + l * 0.5) * amp * Math.sin(t * Math.PI)
+                            + Math.cos(t * 4 - phase * 0.6 + l * 0.3) * (amp * 0.35);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = grad;
+          ctx.globalAlpha = 0.25 + (l / 6) * 0.55;
+          ctx.lineWidth = Math.max(1, prefs.thickness * (0.7 + l * 0.12));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (prefs.animated) phase += (prefs.speed / 50) * 0.03;
+      requestAnimationFrame(renderLiveWave);
+    }
+
+    applyTheme(prefs.theme);
+    syncControls();
+    renderPresets();
+    renderStops();
+    renderLiveWave();
+  </script>
+
+
+</body></html>

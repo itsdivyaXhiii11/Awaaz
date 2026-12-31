@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWAAZ — AI Audio Studio | Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d7296b6690ba045c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#55A9FF',
+        'cyan-accent': '#56D9E9',
+        'pink-accent': '#F17ACB',
+        'mint-accent': '#34D399',
+        'peach-accent': '#FDBA74',
+        'factor-content': '#7C4DFF',
+        'factor-speaker': '#EC4899',
+        'factor-style': '#F59E0B',
+        'factor-room': '#10B981',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'light-primary': '#6039E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDE7FF',
+        'light-on-primary-container': '#31009A',
+        'light-secondary': '#7B5CE6',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F7F5FF',
+        'light-on-surface': '#1A1635',
+        'light-surface-container-low': '#F1EDFD',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAE3FD',
+        'light-on-surface-variant': '#524D70',
+        'light-outline': '#E2DCF5',
+        'light-outline-variant': '#CFC6EB',
+        'dark-primary': '#A779FF',
+        'dark-on-primary': '#1A0A3D',
+        'dark-primary-container': '#2C225A',
+        'dark-on-primary-container': '#E6DEFF',
+        'dark-secondary': '#55A9FF',
+        'dark-on-secondary': '#091834',
+        'dark-surface': '#09091D',
+        'dark-on-surface': '#F5F2FF',
+        'dark-surface-container-low': '#111129',
+        'dark-surface-container': '#191833',
+        'dark-surface-container-high': '#211E42',
+        'dark-on-surface-variant': '#AAA6C5',
+        'dark-outline': '#2E2A55',
+        'dark-outline-variant': '#3D386E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .awaaz-glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    .awaaz-float { animation: floatSlow 6s ease-in-out infinite; }
+    #app-sidebar { transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .sidebar-tooltip { display: none; }
+    [data-theme-btn] { position: relative; }
+    @media (min-width: 1024px) {
+      html.awaaz-sidebar-collapsed #app-sidebar { width: 5rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-brand-row { justify-content: center; padding-left: 0; padding-right: 0; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-label,
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-arrow { display: none; }
+      html.awaaz-sidebar-collapsed #app-sidebar nav a,
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-freq-link { position: relative; justify-content: center; padding-left: 0.75rem; padding-right: 0.75rem; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-theme-group { grid-template-columns: 1fr; border-radius: 1rem; }
+      html.awaaz-sidebar-collapsed #app-sidebar .sidebar-tooltip {
+        display: block;
+        position: absolute;
+        left: calc(100% + 0.75rem);
+        top: 50%;
+        transform: translateY(-50%) translateX(-4px);
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 60;
+        transition: opacity 150ms ease, transform 150ms ease;
+      }
+      html.awaaz-sidebar-collapsed #app-sidebar a:hover .sidebar-tooltip,
+      html.awaaz-sidebar-collapsed #app-sidebar a:focus-visible .sidebar-tooltip,
+      html.awaaz-sidebar-collapsed #app-sidebar button:hover .sidebar-tooltip,
+      html.awaaz-sidebar-collapsed #app-sidebar button:focus-visible .sidebar-tooltip {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-dark-surface/50 lg:hidden hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Ambient Background Glow -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-light-primary-container/60 dark:bg-dark-primary-container/30 blur-3xl"></div>
+      <div class="absolute bottom-0 left-1/3 w-96 h-96 rounded-full bg-cyan-accent/15 dark:bg-electric-blue/10 blur-3xl"></div>
+    </div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 w-64 min-h-[1024px] shrink-0 flex flex-col justify-between p-gutter-md bg-light-surface-container/90 dark:bg-dark-surface-container-low/95 awaaz-glass border-r border-light-outline dark:border-dark-outline transition-transform duration-surface-enter ease-surface-enter -translate-x-full lg:translate-x-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Logo -->
+        <div class="sidebar-brand-row flex items-center justify-between px-gutter-sm pt-gutter-xs">
+          <a href="../home/Home.html" class="flex items-center gap-gutter-sm group">
+            <div class="w-9 h-9 shrink-0 rounded-full bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center border border-light-outline dark:border-dark-outline">
+              <span class="material-symbols-outlined text-light-primary dark:text-dark-primary text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">graphic_eq</span>
+            </div>
+            <span data-design-text-token="headline-md" class="sidebar-label font-headline text-headline-md tracking-tight text-light-on-surface dark:text-dark-on-surface">AWAAZ</span>
+          </a>
+          <button type="button" class="lg:hidden p-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant" onclick="toggleSidebar(false)" aria-label="Close navigation">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Studio navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../home/Home.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary shadow-sm font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">Home</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Home</span>
+          </a>
+          <a href="../analyse/Analyse.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">equalizer</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">Analyse</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Analyse</span>
+          </a>
+          <a href="../swap-lab/SwapLab.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">swap_horiz</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">Swap Lab</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Swap Lab</span>
+          </a>
+          <a href="../room-changer/RoomChanger.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">deployed_code</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">Room Changer</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Room Changer</span>
+          </a>
+          <a href="../results/Results.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">bar_chart</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">Results</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Results</span>
+          </a>
+          <a href="../listening-room/ListeningRoom.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">headphones</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">Listening Room</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Listening Room</span>
+          </a>
+          <a href="../how-it-works/HowItWorks.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">hub</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">How It Works</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">How It Works</span>
+          </a>
+          <a href="../help-centre/HelpCentre.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0">help_outline</span>
+            <span data-design-text-token="label-lg" class="sidebar-label">Help Centre</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Help Centre</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Customise Frequency + Theme Switcher -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline dark:border-dark-outline">
+        <a href="../frequency-settings/FrequencySettings.html" class="sidebar-freq-link flex items-center justify-between gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-primary-container/80 dark:bg-dark-primary-container/80 text-light-on-primary-container dark:text-dark-on-primary-container border border-light-outline dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-md shrink-0">palette</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Customise Frequency</span>
+          </span>
+          <span class="sidebar-arrow material-symbols-outlined text-body-md">arrow_forward</span>
+          <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Customise Frequency</span>
+        </a>
+
+        <div role="group" aria-label="Theme mode" class="sidebar-theme-group grid grid-cols-3 p-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline gap-gutter-xs">
+          <button type="button" data-theme-btn="light" onclick="setThemeMode(&#39;light&#39;)" class="flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-sm">light_mode</span>
+            <span class="sidebar-label">Light</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Light mode</span>
+          </button>
+          <button type="button" data-theme-btn="dark" onclick="setThemeMode(&#39;dark&#39;)" class="flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-sm">dark_mode</span>
+            <span class="sidebar-label">Dark</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">Dark mode</span>
+          </button>
+          <button type="button" data-theme-btn="system" onclick="setThemeMode(&#39;system&#39;)" class="flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-sm">contrast</span>
+            <span class="sidebar-label">System</span>
+            <span role="tooltip" class="sidebar-tooltip px-gutter-sm py-gutter-xs rounded-md bg-light-on-surface text-light-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface border border-light-outline dark:border-dark-outline shadow-md font-label text-label-sm">System theme</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0 relative z-10">
+
+      <!-- TOP HEADER -->
+      <header class="sticky top-0 z-30 flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md bg-light-surface/80 dark:bg-dark-surface/80 awaaz-glass border-b border-light-outline dark:border-dark-outline">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="sidebar-toggle-btn" type="button" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors" onclick="handleSidebarToggle()" aria-label="Toggle navigation" aria-expanded="true">
+            <span id="sidebar-toggle-icon" class="material-symbols-outlined text-title-md">menu_open</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Studio</span>
+            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">/</span>
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Home</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Mini Frequency Ribbon Preview -->
+          <div class="hidden sm:flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline">
+            <canvas id="header-wave-canvas" width="72" height="20" class="block"></canvas>
+            <span data-design-text-token="label-sm" id="header-preset-label" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Rainbow</span>
+          </div>
+          <a href="../frequency-settings/FrequencySettings.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border border-light-outline dark:border-dark-outline font-label text-label-md hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-md">Explore the Magic</span>
+          </a>
+          <button type="button" onclick="toggleQuickTheme()" aria-label="Toggle light or dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors">
+            <span id="quick-theme-icon" class="material-symbols-outlined text-title-md">dark_mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 p-gutter-lg lg:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- HERO + RIGHT PANELS GRID -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+
+          <!-- HERO SECTION (8 cols on xl) -->
+          <section class="xl:col-span-8 relative overflow-hidden rounded-xl bg-light-surface-container/85 dark:bg-dark-surface-container/85 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm p-gutter-lg lg:p-gutter-xl flex flex-col justify-between min-h-80">
+            <!-- Flowing Frequency Ribbon Canvas -->
+            <canvas id="hero-frequency-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-90"></canvas>
+
+            <div class="relative z-10 max-w-xl flex flex-col gap-gutter-md">
+              <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-light-primary-container/90 dark:bg-dark-primary-container/90 text-light-on-primary-container dark:text-dark-on-primary-container border border-light-outline dark:border-dark-outline">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">spark</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">AI Speech Disentanglement Studio</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Welcome to</p>
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 id="hero-awaaz-heading" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-dark-on-surface tracking-tight">AWAAZ</h2>
+                </div>
+                <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary dark:text-dark-primary">Explore. Analyse. Transform.</p>
+              </div>
+
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-sm">
+                An intelligent audio studio to understand and manipulate the hidden layers of speech.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+                <!-- COMPONENT: button-primary -->
+                <a href="../analyse/Analyse.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg shadow-sm hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+                  <span data-design-text-token="label-lg">Enter Studio</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a href="../how-it-works/HowItWorks.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container-high/90 text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline font-label text-label-lg hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container transition-colors">
+                  <span data-design-text-token="label-lg">How It Works</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Four Factors Quick Pills -->
+            <div class="relative z-10 flex flex-wrap items-center gap-gutter-sm pt-gutter-lg">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container/90 border border-light-outline dark:border-dark-outline text-label-sm font-label">
+                <span class="w-2.5 h-2.5 rounded-full bg-factor-content"></span>
+                <span data-design-text-token="label-sm">Content</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container/90 border border-light-outline dark:border-dark-outline text-label-sm font-label">
+                <span class="w-2.5 h-2.5 rounded-full bg-factor-speaker"></span>
+                <span data-design-text-token="label-sm">Speaker</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container/90 border border-light-outline dark:border-dark-outline text-label-sm font-label">
+                <span class="w-2.5 h-2.5 rounded-full bg-factor-style"></span>
+                <span data-design-text-token="label-sm">Style</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container/90 border border-light-outline dark:border-dark-outline text-label-sm font-label">
+                <span class="w-2.5 h-2.5 rounded-full bg-factor-room"></span>
+                <span data-design-text-token="label-sm">Room</span>
+              </span>
+            </div>
+          </section>
+
+          <!-- RIGHT-SIDE PANELS (4 cols on xl) -->
+          <div class="xl:col-span-4 flex flex-col gap-gutter-lg">
+
+            <!-- RECENT PROJECTS -->
+            <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Recent Projects</h3>
+                <a href="../results/Results.html" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">View all</a>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <!-- Project 1 -->
+                <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <button type="button" onclick="toggleDemoPlay(this, &#39;sample-1&#39;)" aria-label="Play Studio_Voice_Take04.wav" class="w-9 h-9 shrink-0 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center hover:opacity-90">
+                      <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                    </button>
+                    <div class="min-w-0">
+                      <p data-design-text-token="label-md" class="font-label text-label-md truncate text-light-on-surface dark:text-dark-on-surface">Studio_Voice_Take04.wav</p>
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">00:24</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-0.5 h-6 shrink-0" aria-hidden="true">
+                    <span class="w-1 h-3 rounded-full bg-factor-content"></span>
+                    <span class="w-1 h-5 rounded-full bg-electric-blue"></span>
+                    <span class="w-1 h-4 rounded-full bg-cyan-accent"></span>
+                    <span class="w-1 h-6 rounded-full bg-factor-speaker"></span>
+                    <span class="w-1 h-3 rounded-full bg-factor-room"></span>
+                  </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <button type="button" onclick="toggleDemoPlay(this, &#39;sample-2&#39;)" aria-label="Play Concert_Hall_Swap.wav" class="w-9 h-9 shrink-0 rounded-full bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container flex items-center justify-center hover:opacity-90">
+                      <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                    </button>
+                    <div class="min-w-0">
+                      <p data-design-text-token="label-md" class="font-label text-label-md truncate text-light-on-surface dark:text-dark-on-surface">Concert_Hall_Swap.wav</p>
+                      <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">00:18</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-0.5 h-6 shrink-0" aria-hidden="true">
+                    <span class="w-1 h-4 rounded-full bg-factor-speaker"></span>
+                    <span class="w-1 h-6 rounded-full bg-factor-style"></span>
+                    <span class="w-1 h-3 rounded-full bg-factor-content"></span>
+                    <span class="w-1 h-5 rounded-full bg-cyan-accent"></span>
+                    <span class="w-1 h-4 rounded-full bg-factor-room"></span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TRY SAMPLE AUDIO -->
+            <section class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col justify-between gap-gutter-md flex-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Try Sample Audio</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Clean studio narration ready for four-factor inspection.</p>
+                </div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDppjk2a6yjOpX_p-qE6SpD8oYEaH17rLZfx3SUbr7uDxo9cTWE6TIR8746cWjQMbajqD0g8cYi6k2Gg10j0P3l9sEM3usJh6QMV_2oLaUg1vy0_35LHUnPABAzDsq0LH8BGFHbnoABc9OWf_SsdFjyIpcGLDtkLBnPIrl-XDMjvZUeB24gzpfBaB6uwkvL-CfAc56k4z10S7EocQV5ZBWdeQsjxQW2oGYs40BxCIGaM2sPJl0yj7vouauSRg" alt="AWAAZ studio headphones" class="w-14 h-14 rounded-lg object-cover border border-light-outline dark:border-dark-outline shrink-0" data-stitch-original-src="ee01ca33b5c406dd===../../images/studio_headphones.jpg">
+              </div>
+
+              <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline">
+                <button type="button" onclick="toggleDemoPlay(this, &#39;sample-hero&#39;)" aria-label="Play reference speech sample" class="w-10 h-10 shrink-0 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center shadow-sm hover:opacity-90">
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+                <div class="flex-1 min-w-0">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Awaaz_Demo_Reference.wav</p>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">16 kHz · 00:30</p>
+                </div>
+                <a href="../analyse/Analyse.html" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm text-light-primary dark:text-dark-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container">
+                  Load
+                </a>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- MAIN FEATURE CARDS (4 columns) -->
+        <section aria-label="Studio modules" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- Analyse -->
+          <a href="../analyse/Analyse.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm hover:border-factor-content transition-colors duration-state-change flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between">
+              <div class="w-11 h-11 rounded-lg bg-factor-content/15 text-factor-content flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md">equalizer</span>
+              </div>
+              <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Analyse</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Discover the four factors</p>
+            </div>
+          </a>
+
+          <!-- Swap Lab -->
+          <a href="../swap-lab/SwapLab.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm hover:border-factor-speaker transition-colors duration-state-change flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between">
+              <div class="w-11 h-11 rounded-lg bg-factor-speaker/15 text-factor-speaker flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md">swap_horiz</span>
+              </div>
+              <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Swap Lab</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Exchange characteristics</p>
+            </div>
+          </a>
+
+          <!-- Room Changer -->
+          <a href="../room-changer/RoomChanger.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm hover:border-factor-style transition-colors duration-state-change flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between">
+              <div class="w-11 h-11 rounded-lg bg-factor-style/15 text-factor-style flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md">deployed_code</span>
+              </div>
+              <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Room Changer</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Change the acoustic space</p>
+            </div>
+          </a>
+
+          <!-- Results -->
+          <a href="../results/Results.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm hover:border-factor-room transition-colors duration-state-change flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-start justify-between">
+              <div class="w-11 h-11 rounded-lg bg-factor-room/15 text-factor-room flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md">bar_chart</span>
+              </div>
+              <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Results</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Explore insights</p>
+            </div>
+          </a>
+        </section>
+
+        <!-- BOTTOM BANNER -->
+        <footer class="p-gutter-md lg:px-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Four Factors. Infinite Possibilities.</p>
+          </div>
+          <canvas id="footer-bars-canvas" width="240" height="28" class="block max-w-full"></canvas>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      rainbow: { name: 'Rainbow Frequency', stops: ['#7C4DFF', '#55A9FF', '#56D9E9', '#34D399', '#FDBA74', '#F17ACB'] },
+      emerald: { name: 'Emerald Flow', stops: ['#059669', '#10B981', '#34D399', '#56D9E9'] },
+      cosmic: { name: 'Cosmic Violet', stops: ['#6039E8', '#A779FF', '#F17ACB', '#55A9FF'] },
+      ocean: { name: 'Ocean Blue', stops: ['#2563EB', '#55A9FF', '#56D9E9', '#A5F3FC'] },
+      sunset: { name: 'Sunset Glow', stops: ['#F17ACB', '#FB7185', '#FDBA74', '#F59E0B'] },
+      mono: { name: 'Monochrome', stops: ['#6039E8', '#8E88A8', '#CFC6EB'] },
+      custom: { name: 'Custom', stops: ['#7C4DFF', '#56D9E9', '#F17ACB'] }
+    };
+
+    function loadPrefs() {
+      const defaults = { theme: 'light', preset: 'rainbow', stops: PRESETS.rainbow.stops, intensity: 80, glow: 65, thickness: 3, speed: 50, animated: true };
+      try {
+        const raw = localStorage.getItem('awaaz_prefs_v1');
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) { return defaults; }
+    }
+
+    function savePrefs(prefs) {
+      try { localStorage.setItem('awaaz_prefs_v1', JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    let prefs = loadPrefs();
+
+    function applyTheme(mode) {
+      const root = document.documentElement;
+      let isDark = mode === 'dark';
+      if (mode === 'system') {
+        isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+      root.classList.toggle('dark', isDark);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-theme-btn') === mode;
+        btn.className = active
+          ? 'flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary shadow-sm transition-colors duration-state-change'
+          : 'flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change';
+      });
+      const icon = document.getElementById('quick-theme-icon');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    function setThemeMode(mode) {
+      prefs.theme = mode;
+      savePrefs(prefs);
+      applyTheme(mode);
+    }
+
+    function toggleQuickTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      setThemeMode(isDark ? 'light' : 'dark');
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function applySidebarCollapsed(collapsed) {
+      document.documentElement.classList.toggle('awaaz-sidebar-collapsed', !!collapsed);
+      const btn = document.getElementById('sidebar-toggle-btn');
+      const icon = document.getElementById('sidebar-toggle-icon');
+      if (icon) icon.textContent = collapsed ? 'menu' : 'menu_open';
+      if (btn) {
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      }
+    }
+
+    function handleSidebarToggle() {
+      if (window.innerWidth >= 1024) {
+        prefs.sidebarCollapsed = !prefs.sidebarCollapsed;
+        savePrefs(prefs);
+        applySidebarCollapsed(prefs.sidebarCollapsed);
+      } else {
+        const sb = document.getElementById('app-sidebar');
+        toggleSidebar(sb.classList.contains('-translate-x-full'));
+      }
+    }
+
+    document.querySelectorAll('#app-sidebar a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleSidebar(false);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && window.innerWidth < 1024) toggleSidebar(false);
+    });
+
+    applySidebarCollapsed(!!prefs.sidebarCollapsed);
+
+    function toggleDemoPlay(btn, id) {
+      const icon = btn.querySelector('.material-symbols-outlined');
+      const isPlaying = icon.textContent === 'pause';
+      document.querySelectorAll('button .material-symbols-outlined').forEach(el => {
+        if (el.textContent === 'pause') el.textContent = 'play_arrow';
+      });
+      icon.textContent = isPlaying ? 'play_arrow' : 'pause';
+    }
+
+    function drawFrequencyRibbons() {
+      const heroCanvas = document.getElementById('hero-frequency-canvas');
+      const headerCanvas = document.getElementById('header-wave-canvas');
+      const footerCanvas = document.getElementById('footer-bars-canvas');
+      const stops = (prefs.stops && prefs.stops.length >= 2) ? prefs.stops : PRESETS.rainbow.stops;
+      const presetLabel = document.getElementById('header-preset-label');
+      if (presetLabel) presetLabel.textContent = (PRESETS[prefs.preset] ? PRESETS[prefs.preset].name.split(' ')[0] : 'Custom');
+
+      let phase = 0;
+      function renderFrame() {
+        const speedFactor = prefs.animated ? (prefs.speed / 50) * 0.025 : 0;
+        phase += speedFactor;
+
+        if (heroCanvas) {
+          const rect = heroCanvas.parentElement.getBoundingClientRect();
+          if (heroCanvas.width !== Math.floor(rect.width) || heroCanvas.height !== Math.floor(rect.height)) {
+            heroCanvas.width = Math.max(300, Math.floor(rect.width));
+            heroCanvas.height = Math.max(240, Math.floor(rect.height));
+          }
+          const ctx = heroCanvas.getContext('2d');
+          const w = heroCanvas.width, h = heroCanvas.height;
+          const isDark = document.documentElement.classList.contains('dark');
+          ctx.clearRect(0, 0, w, h);
+
+          const startX = 0;
+          const spanX = w;
+          const centerY = h * 0.36;
+          const ampScale = (prefs.intensity / 100) * (h * 0.11);
+          const defaultSilk = ['#F17ACB', '#A779FF', '#55A9FF', '#56D9E9', '#34D399', '#FDBA74', '#F17ACB'];
+          const ribbonColors = (prefs.preset === 'rainbow' || !stops || stops.length < 4) ? defaultSilk : stops;
+
+          const gradMain = ctx.createLinearGradient(0, centerY - 40, w, centerY + 40);
+          ribbonColors.forEach((c, idx) => gradMain.addColorStop(idx / (ribbonColors.length - 1), c));
+
+          const gradWarm = ctx.createLinearGradient(0, centerY + 40, w, centerY - 40);
+          const warmStops = ribbonColors.length >= 5
+            ? [ribbonColors[0], ribbonColors[1], ribbonColors[3], ribbonColors[5], ribbonColors[ribbonColors.length - 1]]
+            : ribbonColors;
+          warmStops.forEach((c, idx) => gradWarm.addColorStop(idx / (warmStops.length - 1), c));
+
+          ctx.save();
+          if (isDark) {
+            ctx.globalCompositeOperation = 'screen';
+          }
+
+          // Consistent horizontal soundwave along a straight baseline across both sides
+          function ribbonY(t, bandIdx, phaseVal) {
+            const primary = Math.sin(t * Math.PI * 3.6 + phaseVal + bandIdx * 0.45) * ampScale;
+            const harmonic = Math.cos(t * Math.PI * 2.1 - phaseVal * 0.65 + bandIdx * 0.7) * (ampScale * 0.36);
+            return centerY + primary + harmonic;
+          }
+
+          // 1. Wide translucent silk organza ribbon bands (uniform across full width)
+          const silkBands = [
+            { idx: 0, halfW: 38, alpha: isDark ? 0.15 : 0.16, g: gradMain },
+            { idx: 1, halfW: 44, alpha: isDark ? 0.13 : 0.14, g: gradWarm },
+            { idx: 2, halfW: 34, alpha: isDark ? 0.11 : 0.12, g: gradMain }
+          ];
+
+          silkBands.forEach(b => {
+            ctx.beginPath();
+            const topPts = [];
+            const botPts = [];
+            for (let x = startX; x <= w; x += 8) {
+              const t = x / spanX;
+              const yc = ribbonY(t, b.idx, phase);
+              const spread = b.halfW * (0.65 + 0.35 * Math.sin(t * Math.PI * 2.6 + b.idx + phase * 0.4));
+              topPts.push([x, yc - Math.abs(spread)]);
+              botPts.push([x, yc + Math.abs(spread)]);
+            }
+            topPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+            for (let i = botPts.length - 1; i >= 0; i--) {
+              ctx.lineTo(botPts[i][0], botPts[i][1]);
+            }
+            ctx.closePath();
+            ctx.fillStyle = b.g;
+            ctx.globalAlpha = b.alpha;
+            ctx.fill();
+          });
+
+          // 2. Fine silky mesh contour threads (uniform across full width)
+          const threadCount = 24;
+          ctx.shadowBlur = (prefs.glow / 100) * (isDark ? 12 : 5);
+          ctx.shadowColor = ribbonColors[Math.floor(ribbonColors.length / 2)];
+
+          for (let i = 0; i < threadCount; i++) {
+            const bandIdx = i % 3;
+            const offsetNorm = ((i / (threadCount - 1)) - 0.5) * 2;
+            ctx.beginPath();
+            for (let x = startX; x <= w; x += 6) {
+              const t = x / spanX;
+              const yc = ribbonY(t, bandIdx, phase);
+              const spread = 36 * (0.65 + 0.35 * Math.sin(t * Math.PI * 2.6 + bandIdx + phase * 0.4));
+              const y = yc + offsetNorm * spread;
+              if (x === startX) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = i % 2 === 0 ? gradMain : gradWarm;
+            ctx.globalAlpha = (isDark ? 0.16 : 0.14) + (1 - Math.abs(offsetNorm)) * (isDark ? 0.16 : 0.15);
+            ctx.lineWidth = Math.max(0.9, (prefs.thickness / 3) * 1.15);
+            ctx.stroke();
+          }
+
+          // 3. Subtle sparkle motes evenly distributed along the wave
+          ctx.shadowBlur = isDark ? 8 : 3;
+          for (let p = 0; p < 14; p++) {
+            const pt = ((p * 0.072) + (phase * 0.02)) % 1;
+            const px = pt * spanX;
+            const py = ribbonY(pt, p % 3, phase) + Math.sin(p * 2.3 + phase) * 24;
+            const pr = 1.2 + (p % 3) * 0.7;
+            ctx.beginPath();
+            ctx.arc(px, py, pr, 0, Math.PI * 2);
+            ctx.fillStyle = ribbonColors[p % ribbonColors.length];
+            ctx.globalAlpha = isDark ? 0.42 : 0.30;
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        if (headerCanvas) {
+          const ctx = headerCanvas.getContext('2d');
+          const w = headerCanvas.width, h = headerCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+          const grad = ctx.createLinearGradient(0, 0, w, 0);
+          stops.forEach((c, idx) => grad.addColorStop(idx / (stops.length - 1), c));
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 2) {
+            const y = h / 2 + Math.sin((x / w) * Math.PI * 3 + phase * 1.5) * 6;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        if (footerCanvas) {
+          const ctx = footerCanvas.getContext('2d');
+          const w = footerCanvas.width, h = footerCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+          const grad = ctx.createLinearGradient(0, 0, w, 0);
+          stops.forEach((c, idx) => grad.addColorStop(idx / (stops.length - 1), c));
+          ctx.fillStyle = grad;
+          const barCount = 36;
+          const gap = w / barCount;
+          for (let i = 0; i < barCount; i++) {
+            const barH = 6 + Math.abs(Math.sin(i * 0.45 + phase * 1.4)) * (h - 8);
+            ctx.beginPath();
+            ctx.roundRect(i * gap, (h - barH) / 2, Math.max(2, gap - 3), barH, 2);
+            ctx.fill();
+          }
+        }
+
+        if (prefs.animated) requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+    }
+
+    applyTheme(prefs.theme);
+    drawFrequencyRibbons();
+  </script>
+
+
+</body></html>
