@@ -21,6 +21,7 @@ mel frame count are final, so C can wire and test the app against them.
 """
 import math
 import os
+import warnings
 
 import torch
 import torch.nn as nn
@@ -297,13 +298,71 @@ def swap_codes(codes_a, codes_b, factor):
 
 
 _default_model = None
+_default_checkpoint = None
 
 
-def get_model():
-    """Build the model once and reuse it."""
-    global _default_model
-    if _default_model is None:
-        _default_model = Awaaz().eval()
+def trainable_state(module):
+    """State dict of the trained heads and decoder, without the frozen encoder.
+
+    Checkpoints use this so they stay a few MB instead of carrying a copy of WavLM.
+    """
+    return {
+        key: value
+        for key, value in module.state_dict().items()
+        if not key.startswith("encoder.")
+    }
+
+
+def load_weights(path, module=None):
+    """Load trained heads and decoder from a `src.train` checkpoint.
+
+    Accepts a checkpoint dict with a "model" entry (as written by train.py, e.g.
+    ckpt/<run>/best.pt) or a raw state dict. The encoder is left as built. Returns
+    the module (a fresh Awaaz when `module` is None).
+    """
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    if isinstance(state, dict) and isinstance(state.get("model"), dict):
+        state = state["model"]
+    module = Awaaz() if module is None else module
+    module.load_state_dict(state, strict=False)
+    return module
+
+
+def _resolve_checkpoint():
+    """Checkpoint path from AWAZ_CHECKPOINT, else configs/app.yaml `checkpoint`."""
+    env = os.environ.get("AWAZ_CHECKPOINT")
+    if env:
+        return env
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cfg_path = os.path.join(root, "configs", "app.yaml")
+    if os.path.exists(cfg_path):
+        import yaml
+
+        with open(cfg_path) as f:
+            ckpt = (yaml.safe_load(f) or {}).get("checkpoint")
+        if ckpt:
+            return ckpt if os.path.isabs(ckpt) else os.path.join(root, ckpt)
+    return None
+
+
+def get_model(checkpoint=None):
+    """Build the model once and reuse it, loading trained heads when available.
+
+    The checkpoint comes from `checkpoint`, else the AWAZ_CHECKPOINT environment
+    variable, else `checkpoint` in configs/app.yaml (ckpt/latest.pt). A missing
+    file leaves the heads untrained (random) so tests and the UI still run.
+    """
+    global _default_model, _default_checkpoint
+    path = checkpoint if checkpoint is not None else _resolve_checkpoint()
+    if _default_model is None or path != _default_checkpoint:
+        m = Awaaz()
+        if path and os.path.exists(path):
+            load_weights(path, m)
+        elif path:
+            warnings.warn(
+                f"checkpoint {path} not found; using untrained heads", stacklevel=2
+            )
+        _default_model, _default_checkpoint = m.eval(), path
     return _default_model
 
 

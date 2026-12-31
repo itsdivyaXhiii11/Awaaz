@@ -174,13 +174,18 @@ def run_epoch(
     ramp_steps=0,
     batch_size=1,
     vocabs=None,
+    scheduler=None,
 ):
     """One epoch over pairs. `batch_size` pairs are averaged into one optimizer step;
-    adversarial probes and the cross-covariance penalty read the whole batch."""
+    adversarial probes and the cross-covariance penalty read the whole batch.
+    The scheduler, when given, advances once per optimizer step. Returns
+    ``(mean stats, optimizer steps this epoch, new global step)``."""
     model_.train()
     probes.train()
     stats = _Stats()
     pairs_per_step = max(1, int(batch_size))
+    pairs = random.sample(pairs, len(pairs))
+    epoch_steps = 0
     for start in range(0, len(pairs), pairs_per_step):
         chunk = pairs[start : start + pairs_per_step]
         terms, rows = [], {factor: [] for factor in FACTORS}
@@ -229,10 +234,13 @@ def run_epoch(
         ]
         torch.nn.utils.clip_grad_norm_(params, grad_clip)
         optimizer.step()
+        if scheduler is not None:
+            scheduler.step()
         step += 1
+        epoch_steps += 1
         if max_steps and step >= max_steps:
             break
-    return stats.means(), step
+    return stats.means(), epoch_steps, step
 
 
 @torch.no_grad()
@@ -281,9 +289,10 @@ def main(argv=None):
     run_dir.mkdir(parents=True, exist_ok=True)
     log_path = run_dir / "log.jsonl"
 
+    pair_caps = cfg.get("max_pairs_per_kind") or {}
     try:
-        train_pairs = collect_pairs("train", KINDS)
-        val_pairs = collect_pairs("val", KINDS)
+        train_pairs = collect_pairs("train", KINDS, max_pairs=pair_caps.get("train"))
+        val_pairs = collect_pairs("val", KINDS, max_pairs=pair_caps.get("val"))
     except NotImplementedError:
         raise SystemExit("src.data.get_pairs is not implemented yet (owner A)") from None
     except FileNotFoundError as exc:
@@ -318,7 +327,7 @@ def main(argv=None):
         if not last_path.exists():
             raise SystemExit(f"--resume given but {last_path} does not exist")
         state = load_checkpoint(last_path, map_location=device)
-        model_.load_state_dict(state["model"])
+        model_.load_state_dict(state["model"], strict=False)
         if "probes" in state:
             probes.load_state_dict(state["probes"])
         optimizer.load_state_dict(state["optimizer"])
@@ -340,7 +349,7 @@ def main(argv=None):
         adv_weight = float(cfg.get("adv_weight", 0.0))
         cov_weight = float(cfg.get("cross_cov_weight", 0.0))
         ramp_steps = int(cfg.get("ramp_steps", 0))
-        train_mean, steps, global_step = run_epoch(
+        train_mean, epoch_steps, global_step = run_epoch(
             model_,
             probes,
             train_pairs,
@@ -356,15 +365,13 @@ def main(argv=None):
             ramp_steps=ramp_steps,
             batch_size=batch_pairs,
             vocabs=vocabs,
+            scheduler=scheduler,
         )
         val_mean = (
             evaluate(model_, val_pairs, device, ctc_weight, consistency_weight)
             if val_pairs
             else {}
         )
-        for _ in range(steps):
-            scheduler.step()
-
         record = {
             "epoch": epoch,
             "step": global_step,
@@ -381,7 +388,7 @@ def main(argv=None):
         print(json.dumps(record))
 
         state = {
-            "model": model_.state_dict(),
+            "model": model.trainable_state(model_),
             "probes": probes.state_dict(),
             "optimizer": optimizer.state_dict(),
             "scheduler": scheduler.state_dict(),
