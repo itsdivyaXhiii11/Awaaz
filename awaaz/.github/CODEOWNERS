@@ -3,6 +3,7 @@
 
 # C: app, audio, inference, setup docs, repo meta
 /app.py @srisbh
+/ui/ @srisbh
 /src/__init__.py @srisbh
 /src/audio.py @srisbh
 /src/infer.py @srisbh
