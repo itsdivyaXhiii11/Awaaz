@@ -63,7 +63,7 @@ cp ckpt/final/best.pt ckpt/latest.pt
 
 Checkpoints contain only the heads and decoder (a few MB), not WavLM. Without a
 checkpoint the app still starts with randomly initialised heads and the Analyse tab
-shows placeholder values.
+shows a warning; its transcript and swapped audio then come from untrained heads.
 
 ## 4. Run the app
 
@@ -76,10 +76,32 @@ Gradio serves the UI at `http://127.0.0.1:7860` by default; call
 
 | Tab | What it does |
 |---|---|
-| Analyse | Transcript, gender, style, estimated RT60, log-mel spectrogram |
-| Swap Lab | Takes speaker, style or room from clip B and puts it into clip A; `alpha` blends the donor code |
-| Room Changer | Re-records a clip in a `small room`, `classroom` or `hall` preset |
-| Results | Leakage matrix and baseline comparison |
+| Analyse | Transcript decoded from the content head (greedy CTC), acoustic estimates of gender, style and RT60, and the log-mel spectrogram |
+| Swap Lab | Takes speaker, style, room or content from clip B and puts it into clip A; `alpha` blends the donor code |
+| Room Changer | Re-records a clip with the held-out RIR for a `small room`, `classroom` or `hall` preset (needs `data/processed/room_presets.json` and the RIR wavs) |
+| Results | Leakage matrix, EER, audio quality and comparison summary read from `results/` |
+
+### Web UI and API
+
+The static pages in `ui/` are served by `web_app.py` (Python standard library only, no extra dependencies):
+
+```bash
+python web_app.py                      # http://127.0.0.1:7861/
+python web_app.py --host 0.0.0.0 --port 7861
+```
+
+Endpoints (JSON, base64 audio, 25 MB body limit):
+
+| Method | Path | Body / result |
+|---|---|---|
+| GET | `/api/health` | status, checkpoint info, room presets |
+| GET | `/api/results` | runs, reports and comparison from `results/` |
+| GET | `/api/presets` | room preset names |
+| POST | `/api/analyse` | `audio_b64`, `filename` -> transcript, gender, style, rt60_sec, warning |
+| POST | `/api/swap` | `audio_a_b64`, `audio_b_b64`, `factor`, `alpha` -> WAV base64 |
+| POST | `/api/room` | `audio_b64`, `preset` -> WAV base64 and preset details |
+
+`ui/awaaz-api.js` adds live calls to Analyse, Swap Lab, Room Changer and Results while the pages keep working as mockups without the backend. `examples/analyse_clip.py` exposes the same paths from the command line; see [examples/README.md](../../examples/README.md).
 
 ## 5. Tests
 
@@ -92,10 +114,6 @@ Expected: all tests pass. The ownership tests check that every file is covered b
 
 ## 6. Current status of the app
 
-All four tabs and the audio round-trip work today, and the vocoder runs with the
-speechbrain HiFi-GAN checkpoint. Until a trained checkpoint and evaluation artifacts
-are available, `analyse()` returns placeholder text/gender/style/RT60, `alpha` is not
-yet blended into the swapped code, and `change_room()` rescales the mel instead of
-using the room presets; the Results tab shows a placeholder row. Wiring the real
-transcript, attributes, RT60 and results is C's follow-up once the final checkpoint
-and `results/` exist.
+All four tabs, the web UI/API and the audio round-trip are wired to real code paths today: `analyse()` decodes the transcript from the model's content head and computes acoustic estimates for gender, style and RT60; `swap()` blends continuous speaker/style/room codes with `alpha` and switches content tokens at `alpha >= 0.5`; `change_room()` convolves with the preset's RIR from `data/processed/room_presets.json`; Results reads `results/<run>_report.json` and `results/comparison_summary.*`. Every path is covered by tests with synthetic inputs.
+
+Still pending (blocked on training/evaluation): trained checkpoints, real evaluation numbers and listening tests in `results/`, calibrated probe classifiers to replace the acoustic gender/style/RT60 estimates, and recording the final demo video (`docs/demo-video.md` holds the script and checklist). Training on the GPU still has to produce `baseline`, `v1` and `final`; see section 2 and the repository Results table.
