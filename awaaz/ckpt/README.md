@@ -40,6 +40,19 @@ python -m src.train --config configs/train.yaml --run-name v1 --resume
 `--resume` needs `ckpt/<run-name>/last.pt` and continues from the next epoch with the
 optimizer and scheduler state restored.
 
+`model` holds only the heads and decoder (a few MB); WavLM is rebuilt from the config.
+
+To use a trained checkpoint for the app or evaluation, either copy it to the path
+C's `configs/app.yaml` expects or point the environment variable at it:
+
+```bash
+cp ckpt/final/best.pt ckpt/latest.pt
+# or
+export AWAZ_CHECKPOINT=ckpt/final/best.pt
+```
+
+`src.model.encode` / `decode` then load the trained heads automatically.
+
 ## Download link
 
 Not uploaded yet. No trained weights exist in the repository; the Hugging Face link

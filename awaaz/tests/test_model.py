@@ -1,5 +1,7 @@
 """Interface and shape checks for B's model. No pretrained weights are downloaded: a tiny
 randomly initialised WavLM with the real architecture stands in for wavlm-base-plus."""
+import json
+
 import numpy as np
 import pytest
 import torch
@@ -352,9 +354,7 @@ def _tone(freq, seconds=1.0, sr=16000):
     return wav.astype("float32")
 
 
-def test_run_epoch_with_real_mel():
-    torch.manual_seed(0)
-    m = _tiny()
+def _toy_pairs():
     kinds = ("speaker", "style", "room", "content")
     same = {
         "speaker": ["content", "style", "room"],
@@ -380,7 +380,13 @@ def test_run_epoch_with_real_mel():
                 },
             )
         )
+    return pairs
 
+
+def test_run_epoch_with_real_mel():
+    torch.manual_seed(0)
+    m = _tiny()
+    pairs = _toy_pairs()
     vocabs = train.build_vocabs(pairs)
     code_dims = {
         "content": m.content_head.out_features,
@@ -392,9 +398,10 @@ def test_run_epoch_with_real_mel():
         code_dims, {f: len(v) for f, v in vocabs.items()}, hidden=16
     )
     optimizer = train.build_optimizer([m, probes], {"lr": 1e-3})
+    scheduler = train.build_scheduler(optimizer, {"warmup_steps": 2}, total_steps=10)
     before = {name: p.detach().clone() for name, p in probes.named_parameters()}
 
-    stats, step = train.run_epoch(
+    stats, epoch_steps, step = train.run_epoch(
         m,
         probes,
         pairs,
@@ -407,9 +414,11 @@ def test_run_epoch_with_real_mel():
         ramp_steps=2,
         batch_size=2,
         vocabs=vocabs,
+        scheduler=scheduler,
     )
 
-    assert step == 1  # two pairs at batch_size 2 -> one optimizer step
+    assert (epoch_steps, step) == (1, 1)  # two pairs at batch_size 2 -> one optimizer step
+    assert scheduler.last_epoch == 1  # the scheduler advances once per optimizer step
     assert {"l1", "ctc", "cons", "adv", "cov"} <= set(stats)
     assert all(torch.isfinite(torch.tensor(v)) for v in stats.values())
     assert any(not torch.equal(before[n], p.detach()) for n, p in probes.named_parameters())
@@ -419,3 +428,78 @@ def test_run_epoch_with_real_mel():
     metrics = train.evaluate(m, pairs, "cpu", 0.5, 0.5)
     assert {"l1", "ctc", "cons"} <= set(metrics)
     assert all(torch.isfinite(torch.tensor(v)) for v in metrics.values())
+
+
+def test_main_runs_one_epoch_and_saves_trainable_checkpoint(tmp_path, monkeypatch):
+    torch.manual_seed(0)
+    tiny = _tiny()
+    monkeypatch.setattr(train.model, "Awaaz", lambda *args, **kwargs: tiny)
+    pairs = _toy_pairs()
+    calls = []
+
+    def fake_collect(split, kinds, max_pairs=None):
+        calls.append((split, max_pairs))
+        return list(pairs)
+
+    monkeypatch.setattr(train, "collect_pairs", fake_collect)
+    cfg = {
+        "ckpt_dir": str(tmp_path / "ckpt"),
+        "epochs": 1,
+        "batch_size": 2,
+        "lr": 1e-3,
+        "warmup_steps": 2,
+        "grad_clip": 1.0,
+        "ctc_weight": 0.5,
+        "consistency_weight": 0.5,
+        "adv_weight": 0.05,
+        "cross_cov_weight": 0.05,
+        "ramp_steps": 2,
+        "seed": 0,
+        "max_pairs_per_kind": {"train": 1, "val": 1},
+    }
+    cfg_path = tmp_path / "train.yaml"
+    cfg_path.write_text(json.dumps(cfg))
+
+    train.main(["--config", str(cfg_path), "--run-name", "unit", "--device", "cpu"])
+
+    assert ("train", 1) in calls and ("val", 1) in calls
+    run_dir = tmp_path / "ckpt" / "unit"
+    assert (run_dir / "last.pt").exists() and (run_dir / "best.pt").exists()
+    log = [json.loads(line) for line in (run_dir / "log.jsonl").read_text().splitlines()]
+    assert len(log) == 1
+    assert log[0]["epoch"] == 0 and log[0]["step"] == 1 and log[0]["lr"] is not None
+    state = torch.load(run_dir / "last.pt", weights_only=False)
+    assert state["model"] and all(not key.startswith("encoder.") for key in state["model"])
+    assert state["scheduler"]["last_epoch"] == 1
+
+
+def test_checkpoint_weights_load_into_model(tmp_path, monkeypatch):
+    trained = _tiny()
+    path = tmp_path / "best.pt"
+    train.save_checkpoint(path, {"model": model.trainable_state(trained), "epoch": 2})
+
+    heads = model.trainable_state(trained)
+    assert heads and all(not key.startswith("encoder.") for key in heads)
+
+    loaded = _tiny()
+    with torch.no_grad():
+        loaded.content_head.weight.zero_()
+        loaded.room_head[1].weight.zero_()
+    out = model.load_weights(path, module=loaded)
+    assert out is loaded
+    assert torch.equal(loaded.content_head.weight, trained.content_head.weight)
+    assert torch.equal(loaded.room_head[1].weight, trained.room_head[1].weight)
+
+    # a raw state dict (no "model" wrapper) also loads
+    raw = tmp_path / "raw.pt"
+    torch.save(heads, raw)
+    other = _tiny()
+    model.load_weights(raw, other)
+    assert torch.equal(other.style_head[1].weight, trained.style_head[1].weight)
+
+    # the checkpoint path comes from AWAZ_CHECKPOINT first, then configs/app.yaml
+    monkeypatch.setenv("AWAZ_CHECKPOINT", str(path))
+    assert model._resolve_checkpoint() == str(path)
+    monkeypatch.delenv("AWAZ_CHECKPOINT")
+    resolved = model._resolve_checkpoint()
+    assert resolved is None or resolved.endswith("latest.pt")

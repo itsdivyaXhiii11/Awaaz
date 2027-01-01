@@ -1,7 +1,6 @@
 """Every file in the project must have an owner in .github/CODEOWNERS. Owner: C."""
 import os
 
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOT_CREATED_YET = {"docs/presentation.pptx"}
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv"}

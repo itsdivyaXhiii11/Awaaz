@@ -17,6 +17,12 @@ win_length: 1024
 # Training (batch_size = pairs per optimizer step)
 batch_size: 8
 epochs: 30
+# Pairs loaded per kind (speaker, style, room, content). 8,000 train pairs takes
+# roughly 9 GB of RAM, so 1,000 per kind (4,000 pairs) fits a free Colab GPU;
+# raise these on a high-RAM machine.
+max_pairs_per_kind:
+  train: 1000
+  val: 200
 lr: 0.0003
 weight_decay: 0.01
 warmup_steps: 500

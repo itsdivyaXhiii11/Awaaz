@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import data, eval as eval_mod, probes
+from src import data, probes
+from src import eval as eval_mod
 from src.audio import SAMPLE_RATE
 
 
