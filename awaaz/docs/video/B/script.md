@@ -10,4 +10,4 @@
 > "Training uses single-factor pairs. Mel reconstruction, CTC and consistency between shared codes teach each head its own factor. Then two ramped penalties — adversarial probes through a gradient-reversal layer, and a cross-covariance penalty across the batch — push each code to hide the other three factors."
 
 **[0:30–0:40] Show: training status / test run**
-> "The training loop, checkpointing and 22 model tests are merged and pass. Full training runs are next, on the real paired data and a GPU."
+> "The training loop, checkpointing and model tests are merged and pass. Data preparation is done on Colab, v1 and final are trained on a T4 GPU; baseline and the test-split evaluation are the last steps."

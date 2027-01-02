@@ -25,9 +25,9 @@ Run names used in the results table (`docs/readme_parts/A_data_results.md`):
 
 | Run | Config | Status |
 |---|---|---|
-| `baseline` | `ctc_weight: 0.5`, `consistency_weight: 0`, `adv_weight: 0`, `cross_cov_weight: 0` | not trained |
-| `v1` | + `consistency_weight: 0.5` (four heads + pair consistency) | not trained |
-| `final` | + `adv_weight: 0.05`, `cross_cov_weight: 0.05`, `ramp_steps: 2000` | not trained |
+| `baseline` | `configs/train_baseline.yaml` (`ctc_weight: 0.5`, `consistency_weight: 0`, `adv_weight: 0`, `cross_cov_weight: 0`) | training pending |
+| `v1` | `configs/train_v1.yaml` (+ `consistency_weight: 0.5`, four heads + pair consistency) | trained on Colab T4; upload/link pending |
+| `final` | `configs/train_final.yaml` (+ `adv_weight: 0.05`, `cross_cov_weight: 0.05`, `ramp_steps: 2000`) | trained on Colab T4; upload/link pending |
 
 Train or resume with:
 

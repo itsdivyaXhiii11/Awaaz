@@ -49,19 +49,19 @@ All metrics and probes are implemented in `src/probes.py` and `src/eval.py`:
 
 ## Results
 
-> **Pending real dataset & checkpoint runs.**
-> Evaluation scripts (`src/probes.py`, `src/eval.py`) and unit tests are complete, but real numbers are intentionally **not** populated yet because:
-> 1. SynSpeech Medium (`data.tar.gz`, ~11.5 GB) and RIR-Mega audio have not yet been downloaded locally.
-> 2. Member B's `encode`/`decode` checkpoints and Member C's `vocode` are awaiting merge.
+> **Evaluation pending the final training run.**
+> Evaluation scripts (`src/probes.py`, `src/eval.py`) and unit tests are complete, and data preparation passed on Colab (`python -m src.data --mode prepare/verify`: 29,880 train / 216 val / 1,160 test / 4,176 `speaker_probe` clips). `v1` and `final` are trained on a Colab T4 GPU; `baseline` is the remaining run. Real numbers are intentionally **not** populated until evaluation runs on the test split with the trained checkpoints (kept on Drive until uploaded), so nothing here is estimated or hand-edited.
 >
-> Once available, run:
+> Once the checkpoints are available, run (on Colab or locally):
 > ```bash
 > cd awaaz
 > python -m src.data --config configs/data.yaml --mode prepare
 > python -m src.data --config configs/data.yaml --mode verify
-> python -m src.eval --config configs/data.yaml --mode eval --prefix baseline
-> python -m src.eval --config configs/data.yaml --mode eval --prefix v1
-> python -m src.eval --config configs/data.yaml --mode compare --baseline results/baseline_report.json --candidate results/v1_report.json
+> for run in baseline v1 final; do
+>   AWAZ_CHECKPOINT=ckpt/$run/best.pt \
+>     python -m src.eval --config configs/data.yaml --mode eval --prefix $run --split test
+> done
+> python -m src.eval --config configs/data.yaml --mode compare --baseline results/baseline_report.json --candidate results/final_report.json
 > ```
 
 | Model | WER ↓ | CER ↓ | Speaker EER ↓ | Style Macro-F1 ↑ | RT60 MAE (s) ↓ | STOI ↑ | PESQ ↑ | Diagonal wins? |

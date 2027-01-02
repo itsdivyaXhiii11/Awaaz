@@ -6,7 +6,7 @@ Awaaz takes a 16 kHz speech clip and separates it into four independent codes �
 
 Built for **SIC AI Hackathon 4, Problem 3 (Speech Disentanglement)**.
 
-> **Project status:** all core modules are implemented and covered by synthetic interface tests. The app and web UI call B's real `encode`/`decode` and A's room presets, but trained checkpoints, datasets, real evaluation numbers and the demo video are not in the repository yet — see [Results](#results).
+> **Project status:** all core modules are implemented and covered by synthetic interface tests. The app and web UI call B's real `encode`/`decode` and A's room presets. Data preparation passed on Colab and the `v1` and `final` runs are trained on a Colab T4 GPU; `baseline` training, evaluation numbers, checkpoint links and the demo video are still pending — see [Results](#results).
 
 ## Demo
 
@@ -123,16 +123,22 @@ python -m src.data --config configs/data.yaml --mode verify
 ### Training
 
 ```bash
-python -m src.train --config configs/train.yaml --run-name final
-python -m src.train --config configs/train.yaml --run-name final --resume
+python -m src.train --config configs/train_baseline.yaml --run-name baseline   # CTC + mel only
+python -m src.train --config configs/train_v1.yaml --run-name v1               # + pair consistency
+python -m src.train --config configs/train_final.yaml --run-name final         # + GRL + cross-covariance
+# continue after a Colab disconnect:
+python -m src.train --config configs/train_final.yaml --run-name final --resume
 ```
 
-Smoke test: `--epochs 1 --max-steps 5 --device cpu`. Checkpoints go to `ckpt/<run-name>/{last.pt,best.pt,log.jsonl}`; see [ckpt/README.md](ckpt/README.md) for the run layout and the `baseline` / `v1` / `final` configurations.
+`configs/train.yaml` holds the defaults and is identical in values to `train_final.yaml`. Smoke test: `--epochs 1 --max-steps 5 --device cpu`. Checkpoints go to `ckpt/<run-name>/{last.pt,best.pt,log.jsonl}`; see [ckpt/README.md](ckpt/README.md) for the run layout.
 
 ### Evaluation
 
 ```bash
-python -m src.eval --config configs/data.yaml --mode eval --prefix final
+for run in baseline v1 final; do
+  AWAZ_CHECKPOINT=ckpt/$run/best.pt \
+    python -m src.eval --config configs/data.yaml --mode eval --prefix $run --split test
+done
 python -m src.eval --config configs/data.yaml --mode compare \
   --baseline results/baseline_report.json --candidate results/final_report.json
 ```
@@ -166,15 +172,15 @@ File ownership and team working rules are in [OWNERS.md](OWNERS.md) and [CONTRIB
 
 ## Results
 
-Evaluation has **not** been run on real data yet: the SynSpeech archive (~11.5 GB) and RIR-Mega audio are not downloaded locally, and no GPU training run has been done. Nothing in the results tables is estimated or hand-edited. Planned runs:
+Evaluation has **not** been run on the held-out test split yet, so no numbers are reported here. Data was prepared on Colab (`src.data --mode prepare/verify`, counts 29,880 train / 216 val / 1,160 test / 4,176 speaker_probe) and the `v1` and `final` runs are trained on a Colab T4 GPU. Nothing in the results tables is estimated or hand-edited.
 
 | Run | Config | Status |
 |---|---|---|
-| Entangled baseline | mel + CTC only | not trained |
-| Awaaz v1 | + four heads + pair consistency | not trained |
-| Awaaz final | + gradient reversal + cross-covariance | not trained |
+| Entangled baseline | mel + CTC only (`train_baseline.yaml`) | training pending |
+| Awaaz v1 | + four heads + pair consistency (`train_v1.yaml`) | trained on Colab T4; evaluation and checkpoint link pending |
+| Awaaz final | + gradient reversal + cross-covariance (`train_final.yaml`) | trained on Colab T4; evaluation and checkpoint link pending |
 
-Metrics, probe matrices, heatmaps, baseline comparisons and the demo video link will be added here under `results/` once the runs complete. See [results/README.md](results/README.md) for the expected artifacts.
+Metrics, probe matrices, heatmaps, baseline comparisons and the demo video link will be added here under `results/` once `baseline` finishes and `src.eval` runs on the test split. See [results/README.md](results/README.md) for the expected artifacts.
 
 ## Limitations
 

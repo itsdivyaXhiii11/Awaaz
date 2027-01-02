@@ -32,6 +32,9 @@
 /src/losses.py @itsdivyaXhiii11
 /src/train.py @itsdivyaXhiii11
 /configs/train.yaml @itsdivyaXhiii11
+/configs/train_baseline.yaml @itsdivyaXhiii11
+/configs/train_v1.yaml @itsdivyaXhiii11
+/configs/train_final.yaml @itsdivyaXhiii11
 /requirements/train.txt @itsdivyaXhiii11
 /ckpt/ @itsdivyaXhiii11
 /tests/test_model.py @itsdivyaXhiii11

@@ -1,0 +1,43 @@
+# Owner: B
+# Entangled baseline: mel + CTC only (no pair consistency, no disentanglement).
+# Encoder
+encoder: microsoft/wavlm-base-plus
+freeze_encoder: true
+
+# Code sizes (agreed with C, see docs/ARCHITECTURE.md)
+content_vocab: " abcdefghijklmnopqrstuvwxyz'"
+speaker_dim: 192
+style_dim: 64
+room_dim: 64
+
+# Mel target: must match src.audio.mel() (C)
+n_mels: 80
+hop_length: 256
+win_length: 1024
+
+# Training (batch_size = pairs per optimizer step)
+batch_size: 8
+epochs: 30
+# Pairs loaded per kind (speaker, style, room, content). 8,000 train pairs takes
+# roughly 9 GB of RAM, so 1,000 per kind (4,000 pairs) fits a free Colab GPU;
+# raise these on a high-RAM machine.
+max_pairs_per_kind:
+  train: 1000
+  val: 200
+lr: 0.0003
+weight_decay: 0.01
+warmup_steps: 500
+num_workers: 4
+grad_clip: 1.0
+ctc_weight: 0.5
+consistency_weight: 0.0
+
+# Disentanglement (both ramped linearly from 0 over ramp_steps steps)
+adv_weight: 0.0
+cross_cov_weight: 0.0
+ramp_steps: 2000
+
+# Checkpoints
+ckpt_dir: ckpt
+save_every: 1
+seed: 0
