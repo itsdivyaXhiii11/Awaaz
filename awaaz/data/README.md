@@ -82,4 +82,4 @@ Verified locally with `python -m src.data --config configs/data.yaml --mode prep
 | `classroom` | `rir_000692` | `classroom` | 0.577 s | 0.604 s |
 | `hall` | `rir_000631` | `warehouse` | 1.428 s | 1.349 s |
 
-> **Important:** Do **not** commit `data/raw/` or `data/processed/`. Speech waveform loading (`data.tar.gz`, ~11.5 GB) and model evaluation await dataset archive extraction and B/C's finished modules.
+> **Important:** Do **not** commit `data/raw/` or `data/processed/`. Data preparation was verified on Colab (counts above); raw and processed files stay local/Drive and are never committed. Model evaluation on the test split is the remaining step after the `baseline` run.

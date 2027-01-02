@@ -188,10 +188,14 @@
   }
 
   /* ---------------- Results page ---------------- */
-  var placeholderBadge = Array.prototype.find.call(
-    document.querySelectorAll('span'),
-    function (el) { return (el.textContent || '').trim() === 'Prototype Placeholder Metrics'; }
-  );
+  var placeholderBadge = document.getElementById('results-status-badge') ||
+    Array.prototype.find.call(
+      document.querySelectorAll('span'),
+      function (el) {
+        return (el.textContent || '').trim() === 'Prototype Placeholder Metrics' ||
+          (el.textContent || '').trim() === 'Awaiting evaluation results';
+      }
+    );
   if (placeholderBadge) {
     var panel = document.createElement('section');
     panel.className = 'p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline flex flex-col gap-gutter-sm';
@@ -213,6 +217,13 @@
       }
       placeholderBadge.textContent = 'Live evaluation results';
       status.textContent = 'Evaluated runs: ' + data.runs.join(', ');
+      // Hide the illustrative cards/charts once real results are shown.
+      if (metricsSection && metricsSection.parentElement === main) {
+        metricsSection.classList.add('hidden');
+        if (metricsSection.nextElementSibling) {
+          metricsSection.nextElementSibling.classList.add('hidden');
+        }
+      }
       var run = data.runs.indexOf('final') >= 0 ? 'final' : data.runs[data.runs.length - 1];
       var report = data.reports[run] || {};
       var matrix = (report.probes && report.probes.matrix) || {};
