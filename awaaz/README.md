@@ -165,7 +165,7 @@ data/             dataset notes (raw/processed data is not stored in git)
 ckpt/             checkpoint layout and run notes (weights are not stored in git)
 results/          evaluation outputs and listening-test template
 tests/            interface, unit and ownership tests
-docs/             architecture, README parts, slides and video scripts
+docs/             architecture, presentation.pptx, README parts and slide notes
 ```
 
 File ownership and team working rules are in [OWNERS.md](OWNERS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -180,7 +180,7 @@ Evaluation has **not** been run on the held-out test split yet, so no numbers ar
 | Awaaz v1 | + four heads + pair consistency (`train_v1.yaml`) | trained on Colab T4; evaluation and checkpoint link pending |
 | Awaaz final | + gradient reversal + cross-covariance (`train_final.yaml`) | trained on Colab T4; evaluation and checkpoint link pending |
 
-Metrics, probe matrices, heatmaps, baseline comparisons and the demo video link will be added here under `results/` once `baseline` finishes and `src.eval` runs on the test split. See [results/README.md](results/README.md) for the expected artifacts.
+Metrics, probe matrices, heatmaps and baseline comparisons will be added here under `results/` once `baseline` finishes and `src.eval` runs on the test split. See [results/README.md](results/README.md) for the expected artifacts. The architecture and hands-on implementation deck is [`docs/presentation.pptx`](docs/presentation.pptx); slide text and speaker notes are under [`docs/slides/`](docs/slides/).
 
 ## Limitations
 
