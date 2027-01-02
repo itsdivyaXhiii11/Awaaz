@@ -2,10 +2,12 @@
 import base64
 import io
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
 import wave
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -279,3 +281,29 @@ def test_web_app_payloads_and_http(monkeypatch):
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_ui_pages_local_assets_and_api_hooks():
+    root = Path(__file__).resolve().parent.parent / "ui"
+    pages = sorted(root.glob("*/*.html"))
+    assert len(pages) == 9
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        assert not re.search(r'data-stitch-original-src="[0-9a-f]+===\.\./images/', text), (
+            f"stale stitch prefix on an image in {page}"
+        )
+        for val in re.findall(r'<img[^>]+src="([^"]+)"', text):
+            if val.startswith(("http://", "https://", "data:")):
+                continue
+            target = (page.parent / val).resolve()
+            assert target.exists(), f"{page} references missing image {val}"
+    js = (root / "awaaz-api.js").read_text(encoding="utf-8")
+    for rel in (
+        "analyse/Analyse.html",
+        "swap-lab/SwapLab.html",
+        "room-changer/RoomChanger.html",
+        "results/Results.html",
+    ):
+        assert "awaaz-api.js" in (root / rel).read_text(encoding="utf-8")
+    for endpoint in ("/api/analyse", "/api/swap", "/api/room", "/api/results"):
+        assert endpoint in js
