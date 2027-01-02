@@ -6,6 +6,8 @@ Awaaz takes a 16 kHz speech clip and separates it into four independent codes �
 
 Built for **SIC AI Hackathon 4, Problem 3 (Speech Disentanglement)**.
 
+**Project materials:** [written report (PDF)](docs/report/Awaaz_Project_Report.pdf) · [editable report (DOCX)](docs/report/Awaaz_Project_Report.docx) · [presentation deck](docs/presentation.pptx)
+
 > **Project status:** all core modules are implemented and covered by synthetic interface tests. The app and web UI call B's real `encode`/`decode` and A's room presets. Data preparation passed on Colab and the `v1` and `final` runs are trained on a Colab T4 GPU; `baseline` training, evaluation numbers, checkpoint links and the demo video are still pending — see [Results](#results).
 
 ## Demo
@@ -165,7 +167,7 @@ data/             dataset notes (raw/processed data is not stored in git)
 ckpt/             checkpoint layout and run notes (weights are not stored in git)
 results/          evaluation outputs and listening-test template
 tests/            interface, unit and ownership tests
-docs/             architecture, presentation.pptx, README parts and slide notes
+docs/             architecture, report/, presentation.pptx, README parts and slide notes
 ```
 
 File ownership and team working rules are in [OWNERS.md](OWNERS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
