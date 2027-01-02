@@ -13,4 +13,4 @@
 
 ## Script
 
-The spoken walkthrough is in [`video/C/script.md`](video/C/script.md). Slide text is in [`slides/C/slides_1_2_3_9_10.md`](slides/C/slides_1_2_3_9_10.md).
+The spoken walkthrough is in [`video/C/script.md`](video/C/script.md). Slide text is in [`slides/C/slides_1_2_3_7_8_9_11_12_14.md`](slides/C/slides_1_2_3_7_8_9_11_12_14.md).
