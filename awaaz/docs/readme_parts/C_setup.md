@@ -28,12 +28,19 @@ call (into `pretrained_models/`).
 python -m src.data --config configs/data.yaml --mode prepare
 python -m src.data --config configs/data.yaml --mode verify
 
-python -m src.train --config configs/train.yaml --run-name final --device cuda
+python -m src.train --config configs/train_baseline.yaml --run-name baseline --device cuda
+python -m src.train --config configs/train_v1.yaml --run-name v1 --device cuda
+python -m src.train --config configs/train_final.yaml --run-name final --device cuda
 # after a Colab disconnect, continue from last.pt:
-python -m src.train --config configs/train.yaml --run-name final --resume
+python -m src.train --config configs/train_final.yaml --run-name final --resume
 
-python -m src.eval --config configs/data.yaml --mode eval --prefix final
+for run in baseline v1 final; do
+  AWAZ_CHECKPOINT=ckpt/$run/best.pt \
+    python -m src.eval --config configs/data.yaml --mode eval --prefix $run --split test
+done
 ```
+
+Current training status: data preparation passed on Colab and `v1` and `final` are trained on a T4 GPU; `baseline` is still to run, then evaluation on the test split writes `results/<run>_report.json`.
 
 Checkpoints go to `ckpt/<run-name>/{last.pt,best.pt,log.jsonl}` (see
 [`ckpt/README.md`](../../ckpt/README.md)); model and loss details are in
@@ -116,4 +123,4 @@ Expected: all tests pass. The ownership tests check that every file is covered b
 
 All four tabs, the web UI/API and the audio round-trip are wired to real code paths today: `analyse()` decodes the transcript from the model's content head and computes acoustic estimates for gender, style and RT60; `swap()` blends continuous speaker/style/room codes with `alpha` and switches content tokens at `alpha >= 0.5`; `change_room()` convolves with the preset's RIR from `data/processed/room_presets.json`; Results reads `results/<run>_report.json` and `results/comparison_summary.*`. Every path is covered by tests with synthetic inputs.
 
-Still pending (blocked on training/evaluation): trained checkpoints, real evaluation numbers and listening tests in `results/`, calibrated probe classifiers to replace the acoustic gender/style/RT60 estimates, and recording the final demo video (`docs/demo-video.md` holds the script and checklist). Training on the GPU still has to produce `baseline`, `v1` and `final`; see section 2 and the repository Results table.
+Still pending (blocked on the final runs/evaluation): `baseline` training, real evaluation numbers and listening tests in `results/`, checkpoint links/`ckpt/latest.pt`, calibrated probe classifiers to replace the acoustic gender/style/RT60 estimates, and recording the final demo video (`docs/demo-video.md` holds the script and checklist). `v1` and `final` are already trained on a Colab T4 GPU; see section 2 and the repository Results table.

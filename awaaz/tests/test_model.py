@@ -1,6 +1,7 @@
 """Interface and shape checks for B's model. No pretrained weights are downloaded: a tiny
 randomly initialised WavLM with the real architecture stands in for wavlm-base-plus."""
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -503,3 +504,24 @@ def test_checkpoint_weights_load_into_model(tmp_path, monkeypatch):
     monkeypatch.delenv("AWAZ_CHECKPOINT")
     resolved = model._resolve_checkpoint()
     assert resolved is None or resolved.endswith("latest.pt")
+
+
+def test_run_configs_match_ckpt_readme():
+    root = Path(__file__).resolve().parent.parent / "configs"
+    base = train.load_train_config(root / "train.yaml")
+    final = train.load_train_config(root / "train_final.yaml")
+    v1 = train.load_train_config(root / "train_v1.yaml")
+    baseline = train.load_train_config(root / "train_baseline.yaml")
+
+    assert final == base
+    assert baseline["ctc_weight"] == 0.5
+    assert baseline["consistency_weight"] == 0.0
+    assert baseline["adv_weight"] == 0.0
+    assert baseline["cross_cov_weight"] == 0.0
+    assert v1["consistency_weight"] == 0.5
+    assert v1["adv_weight"] == 0.0 and v1["cross_cov_weight"] == 0.0
+    assert final["consistency_weight"] == 0.5
+    assert final["adv_weight"] == 0.05 and final["cross_cov_weight"] == 0.05
+    for cfg in (baseline, v1, final):
+        assert cfg["batch_size"] == 8 and cfg["max_pairs_per_kind"]["train"] == 1000
+        assert cfg["ramp_steps"] == 2000

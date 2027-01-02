@@ -119,7 +119,7 @@
       var btnText = document.getElementById('swap-btn-text');
       if (prog) prog.classList.remove('hidden');
       if (btnText) btnText.textContent = 'Swapping...';
-      banner(msg, '', 'ok');
+      msg.classList.add('hidden');
       try {
         var factor = (document.getElementById('transfer-badge').textContent || 'room')
           .trim().toLowerCase();
@@ -198,14 +198,17 @@
     panel.innerHTML = '<h3 class="font-title text-title-lg">Live evaluation results</h3>' +
       '<p id="awaaz-results-status" class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading results/ ...</p>' +
       '<div id="awaaz-results-body" class="text-body-sm overflow-x-auto"></div>';
-    var metricsSection = placeholderBadge.closest('div').parentElement;
-    metricsSection.parentElement.insertBefore(panel, metricsSection);
+    var main = placeholderBadge.closest('main') ||
+      placeholderBadge.closest('div').parentElement;
+    var metricsSection = main.querySelector('section[aria-label="Disentanglement metrics"]') ||
+      main.children[1];
+    main.insertBefore(panel, metricsSection);
 
     getJSON('/api/results').then(function (data) {
       var status = document.getElementById('awaaz-results-status');
       var body = document.getElementById('awaaz-results-body');
       if (!data.runs || !data.runs.length) {
-        status.textContent = 'No evaluation results yet. After training, run src.eval to write results/<run>_report.json; this panel will then show the leakage matrix and comparison.';
+        status.textContent = 'No evaluation results yet. After training, run src.eval --mode eval --prefix <run> to write results/<run>_report.json; this panel will then show the leakage matrix and comparison.';
         return;
       }
       placeholderBadge.textContent = 'Live evaluation results';

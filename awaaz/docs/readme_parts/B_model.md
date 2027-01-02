@@ -53,9 +53,16 @@ probes are updated. Gradient reversal is a custom `torch.autograd.Function`
 ```bash
 cd awaaz
 pip install -r requirements/train.txt
-python -m src.train --config configs/train.yaml --run-name final
-python -m src.train --config configs/train.yaml --run-name final --resume
+python -m src.train --config configs/train_baseline.yaml --run-name baseline
+python -m src.train --config configs/train_v1.yaml --run-name v1
+python -m src.train --config configs/train_final.yaml --run-name final
+python -m src.train --config configs/train_final.yaml --run-name final --resume
 ```
+
+The three run configs differ only in the disentanglement weights: `baseline` has
+`consistency_weight`, `adv_weight` and `cross_cov_weight` at 0 (mel + CTC only),
+`v1` enables pair consistency (0.5) without adversarial/covariance terms, and `final`
+uses the full objective (identical in values to `configs/train.yaml`).
 
 Checkpoints store only the trained heads and decoder, not WavLM. `model.load_weights(path)`
 loads them into a model, and `model.encode` / `decode` (used by the app and eval) load
@@ -76,9 +83,11 @@ probes, cross-covariance, checkpoint saving/loading, and one full `run_epoch` op
 step on two synthetic pairs using the real `audio.mel`, a tiny randomly initialised
 WavLM and batches of two pairs.
 
-No real training run has happened yet: A's SynSpeech archive (~11.5 GB of audio) is
-not available locally and no GPU has been used for training. Real metrics will be
-added to A's results table after a full run; nothing here is tuned to results yet.
+Real training status: data preparation passed on Colab (SynSpeech Medium + RIR-Mega)
+and the `v1` and `final` runs are trained on a Colab T4 GPU; `baseline` is the
+remaining run. Checkpoints are kept on Google Drive/not committed yet, and real
+evaluation numbers will be added to A's results table once `src.eval` runs on the
+held-out test split. Nothing here is tuned to results yet.
 
 ## Limits
 

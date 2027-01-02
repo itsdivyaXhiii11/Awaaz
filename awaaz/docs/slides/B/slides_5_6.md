@@ -32,6 +32,6 @@
   - Cross-covariance between every pair of codes in the batch — `cross_cov_weight` 0.05, same ramp
 - **Gradient reversal:** 12 small MLP probes read one code and try to predict another factor; identity forward, negated gradient backward, so probes learn to predict while the heads learn to hide.
 - **Optimisation:** AdamW (lr 3e-4, weight decay 0.01), 500-step warmup + cosine decay, gradient clipping 1.0; per run `ckpt/<run-name>/{last.pt,best.pt,log.jsonl}`, resumable with `--resume` (`baseline`, `v1`, `final`).
-- **Verified:** 22 tests in `tests/test_model.py`, including one full optimizer step on two synthetic pairs with the real `audio.mel`; **status:** full training pending the SynSpeech wavs and a GPU run.
+- **Verified:** `tests/test_model.py` covers the model, losses and checkpoint loading, including one full optimizer step on two synthetic pairs with the real `audio.mel`; **status:** data prepared and `v1` and `final` trained on a Colab T4 GPU; `baseline` and test-split evaluation pending.
 
 **Visual:** objective table with weights + gradient-reversal probe diagram.
