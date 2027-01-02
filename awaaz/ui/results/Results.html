@@ -252,8 +252,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-dark-on-surface">Results</h2>
             <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Your audio analysis at a glance.</p>
           </div>
-          <span data-design-text-token="label-sm" class="self-start sm:self-auto px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
-            Prototype Placeholder Metrics
+          <span id="results-status-badge" data-design-text-token="label-sm" class="self-start sm:self-auto px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+            Awaiting evaluation results
           </span>
         </div>
 
@@ -265,7 +265,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="w-3 h-3 rounded-full bg-factor-content"></span>
             </div>
             <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">-- %</p>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">WER / phoneme retention placeholder</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">WER / phoneme retention - populated by src.eval</p>
           </article>
 
           <article class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-factor-speaker/40 shadow-sm flex flex-col gap-gutter-xs">
@@ -274,7 +274,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="w-3 h-3 rounded-full bg-factor-speaker"></span>
             </div>
             <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">-- %</p>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cosine speaker similarity placeholder</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cosine speaker similarity - populated by src.eval</p>
           </article>
 
           <article class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-factor-style/40 shadow-sm flex flex-col gap-gutter-xs">
@@ -283,7 +283,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="w-3 h-3 rounded-full bg-factor-style"></span>
             </div>
             <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">-- %</p>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">F0 prosody correlation placeholder</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">F0 prosody correlation - populated by src.eval</p>
           </article>
 
           <article class="p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-factor-room/40 shadow-sm flex flex-col gap-gutter-xs">
@@ -292,7 +292,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="w-3 h-3 rounded-full bg-factor-room"></span>
             </div>
             <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">-- %</p>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RT60 acoustic isolation placeholder</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RT60 acoustic isolation - populated by src.eval</p>
           </article>
         </section>
 
@@ -304,7 +304,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex items-center justify-between">
               <div>
                 <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Baseline vs. Proposed Model</h3>
-                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Illustrative comparison layout (connect evaluation run to populate)</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Baseline vs. proposed metrics from results/comparison_summary</p>
               </div>
               <div class="flex items-center gap-gutter-md text-label-sm font-label">
                 <span class="flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-electric-blue"></span>Baseline</span>
@@ -330,7 +330,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <section class="xl:col-span-5 p-gutter-lg rounded-xl bg-light-surface-container/90 dark:bg-dark-surface-container/90 awaaz-glass border border-light-outline dark:border-dark-outline shadow-sm flex flex-col justify-between gap-gutter-md">
             <div>
               <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Leakage Probe Heatmap</h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Diagonal = target factor; off-diagonal = cross-factor leakage (placeholder grid)</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Diagonal = target factor; off-diagonal = cross-factor leakage (populated from results)</p>
             </div>
 
             <div class="grid grid-cols-5 gap-gutter-xs items-center text-center font-label text-label-sm">
@@ -341,32 +341,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div>Room</div>
 
               <div class="text-right pr-gutter-xs">Content</div>
-              <div class="h-12 rounded-sm bg-light-primary/85 dark:bg-dark-primary/85 text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-mono text-mono-sm">1.0</div>
+              <div class="h-12 rounded-sm bg-light-primary/85 dark:bg-dark-primary/85 text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-light-primary/15 dark:bg-dark-primary/15 flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-light-primary/20 dark:bg-dark-primary/20 flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-light-primary/10 dark:bg-dark-primary/10 flex items-center justify-center font-mono text-mono-sm">--</div>
 
               <div class="text-right pr-gutter-xs">Speaker</div>
               <div class="h-12 rounded-sm bg-electric-blue/15 flex items-center justify-center font-mono text-mono-sm">--</div>
-              <div class="h-12 rounded-sm bg-electric-blue/85 text-light-on-surface flex items-center justify-center font-mono text-mono-sm">1.0</div>
+              <div class="h-12 rounded-sm bg-electric-blue/85 text-light-on-surface flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-electric-blue/20 flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-electric-blue/10 flex items-center justify-center font-mono text-mono-sm">--</div>
 
               <div class="text-right pr-gutter-xs">Style</div>
               <div class="h-12 rounded-sm bg-cyan-accent/15 flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-cyan-accent/20 flex items-center justify-center font-mono text-mono-sm">--</div>
-              <div class="h-12 rounded-sm bg-cyan-accent/85 text-light-on-surface flex items-center justify-center font-mono text-mono-sm">1.0</div>
+              <div class="h-12 rounded-sm bg-cyan-accent/85 text-light-on-surface flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-cyan-accent/15 flex items-center justify-center font-mono text-mono-sm">--</div>
 
               <div class="text-right pr-gutter-xs">Room</div>
               <div class="h-12 rounded-sm bg-mint-accent/10 flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-mint-accent/15 flex items-center justify-center font-mono text-mono-sm">--</div>
               <div class="h-12 rounded-sm bg-mint-accent/15 flex items-center justify-center font-mono text-mono-sm">--</div>
-              <div class="h-12 rounded-sm bg-mint-accent/85 text-light-on-surface flex items-center justify-center font-mono text-mono-sm">1.0</div>
+              <div class="h-12 rounded-sm bg-mint-accent/85 text-light-on-surface flex items-center justify-center font-mono text-mono-sm">--</div>
             </div>
 
             <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline dark:border-dark-outline">
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Run an analysis to populate live probe scores.</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Awaiting results/<run>_report.json from src.eval.</span>
               <a href="../analyse/Analyse.html" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">Run Analysis</a>
             </div>
           </section>

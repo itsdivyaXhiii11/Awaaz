@@ -307,3 +307,7 @@ def test_ui_pages_local_assets_and_api_hooks():
         assert "awaaz-api.js" in (root / rel).read_text(encoding="utf-8")
     for endpoint in ("/api/analyse", "/api/swap", "/api/room", "/api/results"):
         assert endpoint in js
+    results_html = (root / "results/Results.html").read_text(encoding="utf-8")
+    assert 'id="results-status-badge"' in results_html
+    assert ">1.0<" not in results_html
+    assert "metricsSection.classList.add('hidden')" in js
